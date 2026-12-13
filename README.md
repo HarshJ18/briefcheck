@@ -6,6 +6,30 @@ A lightweight, deterministic-first Python 3.11+ tool that extracts influencer ca
 
 ---
 
+## Demo & Screenshots
+
+### Animated Walkthrough
+
+![briefcheck Demo Walkthrough](docs/demo.gif)
+
+> Prefer full-resolution video? See **[`docs/demo.mp4`](docs/demo.mp4)** (1280×720 H.264) and the timed presenter guide in [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
+
+### Dashboard Previews (`out/dashboard.html`)
+
+**Summary Tiles & `B1` (`P1 PASS` vs. `P2 VIOLATION: MISSING_DISCLOSURE`)**
+
+![briefcheck Compliance Dashboard Overview](docs/dashboard-preview.png)
+
+**Intra-Brief `CONFLICT` (`B2`: `P3` `UNKNOWN / BLOCKED_BY_CONFLICT` vs. `P4` `VIOLATION / LATE_POST`)**
+
+![Intra-Brief Conflict Detection](docs/dashboard-conflicts.png)
+
+**Ended Campaign Shortfall & Truncated Caption (`B5`: `COUNT_SHORTFALL` + `P10 TRUNCATED_CAPTION`)**
+
+![Ended Campaign Deliverable Shortfall](docs/dashboard-shortfall.png)
+
+---
+
 ## Setup & Usage
 
 ### Prerequisites
