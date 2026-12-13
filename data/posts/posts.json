@@ -1,0 +1,123 @@
+[
+  {
+    "post_id": "P1",
+    "brief_id": "B1",
+    "creator": "alexrivers",
+    "platform": "instagram",
+    "format": "reel",
+    "caption": "#ad Morning barrier boost with #LumenGlow and #LumenSkincare — lightweight hydration that lasts all day.",
+    "caption_truncated": false,
+    "posted_at": "2026-11-18T18:30:00+05:30",
+    "hashtags": ["#LumenGlow", "#LumenSkincare"],
+    "has_media_disclosure_label": true
+  },
+  {
+    "post_id": "P2",
+    "brief_id": "B1",
+    "creator": "alexrivers",
+    "platform": "instagram",
+    "format": "reel",
+    "caption": "Evening skincare reset with my favorite serum! #LumenGlow #LumenSkincare",
+    "caption_truncated": false,
+    "posted_at": "2026-11-19T20:15:00+05:30",
+    "hashtags": ["#LumenGlow", "#LumenSkincare"],
+    "has_media_disclosure_label": false
+  },
+  {
+    "post_id": "P3",
+    "brief_id": "B2",
+    "creator": "mayaskin",
+    "platform": "instagram",
+    "format": "static",
+    "caption": "#ad Wind-down mist ritual with #AuraBotanics #CalmMist before bed.",
+    "caption_truncated": false,
+    "posted_at": "2026-11-18T14:00:00+05:30",
+    "hashtags": ["#AuraBotanics", "#CalmMist"],
+    "has_media_disclosure_label": true
+  },
+  {
+    "post_id": "P4",
+    "brief_id": "B2",
+    "creator": "mayaskin",
+    "platform": "instagram",
+    "format": "static",
+    "caption": "#ad Resetting my evening shelf with #AuraBotanics #CalmMist",
+    "caption_truncated": false,
+    "posted_at": "2026-11-25T10:00:00+05:30",
+    "hashtags": ["#AuraBotanics", "#CalmMist"],
+    "has_media_disclosure_label": true
+  },
+  {
+    "post_id": "P5",
+    "brief_id": "B3",
+    "creator": "rohancreates",
+    "platform": "instagram",
+    "format": "reel",
+    "caption": "#ad Cold-weather barrier repair with #VedaPure #BarrierCare on my morning commute.",
+    "caption_truncated": false,
+    "posted_at": "2026-11-24T12:00:00+05:30",
+    "hashtags": ["#VedaPure", "#BarrierCare"],
+    "has_media_disclosure_label": true
+  },
+  {
+    "post_id": "P6",
+    "brief_id": "B3",
+    "creator": "rohancreates",
+    "platform": "instagram",
+    "format": "reel",
+    "caption": "Quick winter skin check using #VedaPure and #BarrierCare before heading out.",
+    "caption_truncated": false,
+    "posted_at": "2026-11-25T16:00:00+05:30",
+    "hashtags": ["#VedaPure", "#BarrierCare"],
+    "has_media_disclosure_label": null
+  },
+  {
+    "post_id": "P7",
+    "brief_id": "B4",
+    "creator": "priyabrews",
+    "platform": "instagram",
+    "format": "reel",
+    "caption": "#ad Smooth zero-sugar morning pour with #TerraRoast #ColdBrewRitual",
+    "caption_truncated": false,
+    "posted_at": "2026-11-19T09:15:00+05:30",
+    "hashtags": ["#TerraRoast", "#ColdBrewRitual"],
+    "has_media_disclosure_label": true
+  },
+  {
+    "post_id": "P8",
+    "brief_id": "B4",
+    "creator": "priyabrews",
+    "platform": "instagram",
+    "format": "reel",
+    "caption": "Paid Partnership — iced desk brew using #TerraRoast #ColdBrewRitual",
+    "caption_truncated": false,
+    "posted_at": null,
+    "hashtags": ["#TerraRoast", "#ColdBrewRitual"],
+    "has_media_disclosure_label": true
+  },
+  {
+    "post_id": "P9",
+    "brief_id": "B5",
+    "creator": "kabirmoves",
+    "platform": "instagram",
+    "format": "reel",
+    "caption": "#ad Post-10K recovery mix with #AeroHydrate #HydrateSmart",
+    "caption_truncated": false,
+    "posted_at": "2026-11-22T17:00:00+05:30",
+    "hashtags": ["#AeroHydrate", "#HydrateSmart"],
+    "has_media_disclosure_label": true
+  },
+  {
+    "post_id": "P10",
+    "brief_id": "B5",
+    "creator": "kabirmoves",
+    "platform": "instagram",
+    "format": "static",
+    "caption": "Morning track session hydration check with the lemon-lime sachets before...",
+    "caption_truncated": true,
+    "posted_at": "2026-11-23T08:00:00+05:30",
+    "hashtags": [],
+    "has_media_disclosure_label": null
+  }
+]
+

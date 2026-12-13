@@ -1,0 +1,1786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>briefcheck — Compliance Dashboard (run-8504cf81)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+<style>
+  /* Graceful fallback CSS + theme variables (works even if Tailwind/Alpine CDNs are blocked) */
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-alt: #f1f5f9;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #2563eb;
+    --pass-bg: #dcfce7; --pass-fg: #166534; --pass-bd: #86efac;
+    --viol-bg: #fee2e2; --viol-fg: #991b1b; --viol-bd: #fca5a5;
+    /* UNKNOWN uses cool slate-sky dashed styling — visually distinct from VIOLATION crimson */
+    --unk-bg: #e0f2fe; --unk-fg: #075985; --unk-bd: #7dd3fc;
+    --conf-bg: #ede9fe; --conf-fg: #5b21b6; --conf-bd: #c4b5fd;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #60a5fa;
+      --pass-bg: #052e16; --pass-fg: #86efac; --pass-bd: #166534;
+      --viol-bg: #450a0a; --viol-fg: #fca5a5; --viol-bd: #991b1b;
+      --unk-bg: #082f49; --unk-fg: #7dd3fc; --unk-bd: #0369a1;
+      --conf-bg: #2e1065; --conf-fg: #ddd6fe; --conf-bd: #6d28d9;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 24px 20px 64px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+  .header-bar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 18px;
+  }
+  .tiles-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px; margin-bottom: 20px;
+  }
+  .tile-btn {
+    width: 100%; text-align: left; cursor: pointer;
+    background: var(--surface); color: var(--text);
+    border: 2px solid var(--border); border-radius: 12px; padding: 14px 16px;
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .tile-btn:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .tile-btn[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2); }
+  .tile-num { font-size: 1.8rem; font-weight: 800; margin-top: 6px; }
+  .banner-degraded {
+    background: #fff7ed; color: #9a3412; border: 2px solid #fb923c;
+    border-radius: 10px; padding: 12px 16px; margin-bottom: 18px;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+    border: 1px solid transparent; white-space: nowrap;
+  }
+  .badge-pass { background: var(--pass-bg); color: var(--pass-fg); border-color: var(--pass-bd); }
+  .badge-violation { background: var(--viol-bg); color: var(--viol-fg); border-color: var(--viol-bd); }
+  .badge-unknown { background: var(--unk-bg); color: var(--unk-fg); border-color: var(--unk-bd); border-style: dashed; }
+  .badge-conflict { background: var(--conf-bg); color: var(--conf-fg); border-color: var(--conf-bd); }
+  .cell-btn {
+    background: transparent; border: 1px solid transparent; border-radius: 8px;
+    padding: 4px 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    color: inherit; transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+  .cell-btn:hover { border-color: var(--accent); transform: scale(1.03); }
+  .cell-btn:focus-visible, .tile-btn:focus-visible, button:focus-visible, a:focus-visible {
+    outline: 3px solid var(--accent); outline-offset: 2px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  th, td { border-bottom: 1px solid var(--border); padding: 9px 10px; text-align: left; vertical-align: middle; }
+  th { background: var(--surface-alt); font-weight: 700; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; }
+  code {
+    background: var(--surface-alt); border: 1px solid var(--border);
+    padding: 1px 5px; border-radius: 5px; font-size: 0.82em;
+  }
+  .post-mini { display: flex; align-items: center; gap: 10px; }
+  .post-mini img { width: 56px; height: 38px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border); }
+  /* Side Drawer */
+  .drawer-backdrop {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 60;
+    display: flex; justify-content: flex-end;
+  }
+  .drawer-panel {
+    width: min(500px, 100vw); height: 100%; overflow-y: auto;
+    background: var(--surface); color: var(--text);
+    border-left: 1px solid var(--border); padding: 22px;
+    box-shadow: -12px 0 32px rgba(0, 0, 0, 0.25);
+  }
+  .drawer-hidden { display: none !important; }
+  .row-hidden { display: none !important; }
+  @media print {
+    .no-print, .drawer-backdrop { display: none !important; }
+    body { background: #ffffff !important; color: #000000 !important; }
+    .card, table, th, td { border-color: #94a3b8 !important; background: #ffffff !important; color: #000000 !important; }
+    .card { break-inside: avoid; }
+  }
+</style>
+</head>
+<body x-data="briefcheckApp()" @keydown.escape.window="closeDrawer()">
+<div class="wrap">
+  <header class="header-bar">
+    <div>
+      <h1 class="text-2xl font-extrabold tracking-tight" style="margin:0;">briefcheck Compliance Audit</h1>
+      <p class="text-sm" style="margin:4px 0 0; color: var(--muted);">
+        Run <code>run-8504cf81</code> · Generated <code>2026-12-13T17:23:03.343781+05:30</code> · Extractor <code>rules</code>
+      </p>
+    </div>
+    <div class="no-print flex items-center gap-2">
+      <span class="text-xs font-semibold px-2.5 py-1 rounded-full" style="border: 1px solid var(--border); background: var(--surface);">
+        Degraded: <strong>false</strong>
+      </span>
+      <button type="button"
+              @click="setFilter('ALL')"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold"
+              style="border: 1px solid var(--border); background: var(--surface); cursor: pointer;">
+        Reset Filter
+      </button>
+    </div>
+  </header>
+
+  
+
+  <div class="card" style="border-left: 4px solid var(--accent);">
+    <strong>Verdict Semantics:</strong>
+    <strong>VIOLATION</strong> = positive proof of non-compliance on complete data.
+    <strong>UNKNOWN</strong> = incomplete, truncated, null timestamp, ambiguous clause, degraded extraction, or conflict-blocked (never styled or counted as a violation).
+  </div>
+
+  <!-- 4 Summary Tiles acting as keyboard-accessible filters -->
+  <section aria-label="Summary Verdict Filters" class="tiles-grid">
+    
+    
+    
+    <button type="button"
+            class="tile-btn"
+            data-tile-verdict="PASS"
+            :aria-pressed="activeVerdict === 'PASS' ? 'true' : 'false'"
+            aria-pressed="false"
+            @click="toggleFilter('PASS')">
+      <span class="badge badge-pass">✓ PASS</span>
+      <div class="tile-num">35</div>
+      <div style="font-size: 0.78rem; color: var(--muted);">Positively satisfied (click to filter)</div>
+    </button>
+    
+    
+    
+    <button type="button"
+            class="tile-btn"
+            data-tile-verdict="VIOLATION"
+            :aria-pressed="activeVerdict === 'VIOLATION' ? 'true' : 'false'"
+            aria-pressed="false"
+            @click="toggleFilter('VIOLATION')">
+      <span class="badge badge-violation">✕ VIOLATION</span>
+      <div class="tile-num">4</div>
+      <div style="font-size: 0.78rem; color: var(--muted);">Confirmed non-compliance (click to filter)</div>
+    </button>
+    
+    
+    
+    <button type="button"
+            class="tile-btn"
+            data-tile-verdict="UNKNOWN"
+            :aria-pressed="activeVerdict === 'UNKNOWN' ? 'true' : 'false'"
+            aria-pressed="false"
+            @click="toggleFilter('UNKNOWN')">
+      <span class="badge badge-unknown">? UNKNOWN</span>
+      <div class="tile-num">6</div>
+      <div style="font-size: 0.78rem; color: var(--muted);">Incomplete / ambiguous (click to filter)</div>
+    </button>
+    
+    
+    
+    <button type="button"
+            class="tile-btn"
+            data-tile-verdict="CONFLICT"
+            :aria-pressed="activeVerdict === 'CONFLICT' ? 'true' : 'false'"
+            aria-pressed="false"
+            @click="toggleFilter('CONFLICT')">
+      <span class="badge badge-conflict">⚡ CONFLICT</span>
+      <div class="tile-num">1</div>
+      <div style="font-size: 0.78rem; color: var(--muted);">Contradicting clauses (click to filter)</div>
+    </button>
+    
+  </section>
+
+  <!-- Per-Brief Sections -->
+  
+  <section class="card" aria-labelledby="heading-B1">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+      <h2 id="heading-B1" class="text-lg font-bold" style="margin:0;">
+        Brief <code>B1</code>
+      </h2>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        
+        
+        <button type="button"
+                class="cell-btn"
+                data-finding-idx="8"
+                data-verdict="PASS"
+                @click="openFinding(8)"
+                aria-label="Inspect B1 PASS PASS_SATISFIED">
+          <span class="badge badge-pass">✓ PASS</span>
+          <code>PASS_SATISFIED</code>
+        </button>
+        
+      </div>
+    </div>
+
+    <h3 class="text-sm font-bold uppercase tracking-wider" style="margin:0 0 8px; color: var(--muted);">Requirements</h3>
+    <div style="overflow-x:auto; margin-bottom:18px;">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th><th>Type</th><th>Value</th><th>Mandatory</th><th>Confidence</th><th>Ambiguity</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+          <tr>
+            <td><code>B1-R01</code></td>
+            <td>HASHTAG</td>
+            <td>lumenglow</td>
+            <td>Yes </td>
+            <td>1.00</td>
+            <td>
+              
+              <span class="badge badge-pass">✓ CLEAR</span>
+              
+            </td>
+          </tr>
+          
+          <tr>
+            <td><code>B1-R02</code></td>
+            <td>HASHTAG</td>
+            <td>lumenskincare</td>
+            <td>Yes </td>
+            <td>1.00</td>
+            <td>
+              
+              <span class="badge badge-pass">✓ CLEAR</span>
+              
+            </td>
+          </tr>
+          
+          <tr>
+            <td><code>B1-R03</code></td>
+            <td>DISCLOSURE</td>
+            <td>tags=[&#39;#ad&#39;, &#39;#sponsored&#39;], placement=caption_start</td>
+            <td>Yes </td>
+            <td>1.00</td>
+            <td>
+              
+              <span class="badge badge-pass">✓ CLEAR</span>
+              
+            </td>
+          </tr>
+          
+          <tr>
+            <td><code>B1-R04</code></td>
+            <td>DELIVERABLE</td>
+            <td>2x instagram reel (OPEN)</td>
+            <td>Yes </td>
+            <td>1.00</td>
+            <td>
+              
+              <span class="badge badge-pass">✓ CLEAR</span>
+              
+            </td>
+          </tr>
+          
+          <tr>
+            <td><code>B1-R05</code></td>
+            <td>DEADLINE</td>
+            <td>2026-11-20 23:59:00+05:30</td>
+            <td>Yes </td>
+            <td>1.00</td>
+            <td>
+              
+              <span class="badge badge-pass">✓ CLEAR</span>
+              
+            </td>
+          </tr>
+          
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="text-sm font-bold uppercase tracking-wider" style="margin:0 0 8px; color: var(--muted);">
+      Posts × Requirements Matrix <span class="no-print" style="font-weight:400;">(click any cell to inspect evidence)</span>
+    </h3>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Post</th>
+            
+            <th><code>B1-R01</code><br/><span style="font-weight:400; font-size:0.7rem;">HASHTAG</span></th>
+            
+            <th><code>B1-R02</code><br/><span style="font-weight:400; font-size:0.7rem;">HASHTAG</span></th>
+            
+            <th><code>B1-R03</code><br/><span style="font-weight:400; font-size:0.7rem;">DISCLOSURE</span></th>
+            
+            <th><code>B1-R05</code><br/><span style="font-weight:400; font-size:0.7rem;">DEADLINE</span></th>
+            
+          </tr>
+        </thead>
+        <tbody>
+          
+          <tr data-matrix-row data-row-verdicts="PASS">
+            <td>
+              <div class="post-mini">
+                <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMjAgMjEwIiB3aWR0aD0iMzIwIiBoZWlnaHQ9IjIxMCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImdfUDEiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjZmZmMWU2Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2ZmZDZiYSIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjMyMCIgaGVpZ2h0PSIyMTAiIHJ4PSIxNiIgZmlsbD0idXJsKCNnX1AxKSIvPgogIDxjaXJjbGUgY3g9IjI3NSIgY3k9IjQwIiByPSI1NiIgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIwLjMyIi8+CiAgPGNpcmNsZSBjeD0iNDIiIGN5PSIxODAiIHI9IjQ4IiBmaWxsPSIjZDk3NzA2IiBmaWxsLW9wYWNpdHk9IjAuMTAiLz4KICAKICAgICAgICA8cmVjdCB4PSIxMzIiIHk9Ijg4IiB3aWR0aD0iNTYiIGhlaWdodD0iODQiIHJ4PSIxMiIgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIwLjg4IiBzdHJva2U9IiNkOTc3MDYiIHN0cm9rZS13aWR0aD0iMi41Ii8+CiAgICAgICAgPHJlY3QgeD0iMTQ3IiB5PSI2NCIgd2lkdGg9IjI2IiBoZWlnaHQ9IjI0IiByeD0iNCIgZmlsbD0iI2Q5NzcwNiIgLz4KICAgICAgICA8cGF0aCBkPSJNMTU2IDQ0IGg4IGwyIDIwIGgtMTIgeiIgZmlsbD0iIzQ3NTU2OSIvPgogICAgICAgIDxjaXJjbGUgY3g9IjE2MCIgY3k9IjEzMCIgcj0iMTYiIGZpbGw9IiNmZWYzYzciIC8+CiAgICAgICAgPHBhdGggZD0iTTE2MCAxMTggYzYgOCA5IDEzIDkgMTcgYTkgOSAwIDAgMSAtMTggMCBjMCAtNCAzIC05IDkgLTE3IHoiIGZpbGw9IiNkOTc3MDYiLz4KICAgICAgICAKICA8cmVjdCB4PSIxNCIgeT0iMTQiIHdpZHRoPSI2OCIgaGVpZ2h0PSIyNCIgcng9IjEyIiBmaWxsPSIjMGYxNzJhIiBmaWxsLW9wYWNpdHk9IjAuNzgiLz4KICA8dGV4dCB4PSI0OCIgeT0iMzAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmZmZmYiPlJFRUw8L3RleHQ+CiAgPHJlY3QgeD0iMjUwIiB5PSIxNCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjI0IiByeD0iMTIiIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC44OCIvPgogIDx0ZXh0IHg9IjI3OCIgeT0iMzAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwZjE3MmEiPlAxPC90ZXh0PgogIDx0ZXh0IHg9IjE2MCIgeT0iMTkyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMGYxNzJhIj5MdW1lbiBTa2luY2FyZSDCtyBIeWRyYXRpb24gU2VydW08L3RleHQ+Cjwvc3ZnPg==" alt="Post P1 preview" />
+                <div>
+                  <div><strong>P1</strong> · @alexrivers</div>
+                  <div style="font-size:0.75rem; color: var(--muted);">instagram reel</div>
+                </div>
+              </div>
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="PASS"
+                      data-finding-idx="0"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'PASS' ? 'opacity-25' : ''"
+                      @click="openFinding(0)"
+                      aria-label="Inspect P1 PASS PASS_SATISFIED">
+                <span class="badge badge-pass">✓ PASS</span>
+              </button>
+              
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="PASS"
+                      data-finding-idx="1"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'PASS' ? 'opacity-25' : ''"
+                      @click="openFinding(1)"
+                      aria-label="Inspect P1 PASS PASS_SATISFIED">
+                <span class="badge badge-pass">✓ PASS</span>
+              </button>
+              
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="PASS"
+                      data-finding-idx="2"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'PASS' ? 'opacity-25' : ''"
+                      @click="openFinding(2)"
+                      aria-label="Inspect P1 PASS PASS_SATISFIED">
+                <span class="badge badge-pass">✓ PASS</span>
+              </button>
+              
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="PASS"
+                      data-finding-idx="3"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'PASS' ? 'opacity-25' : ''"
+                      @click="openFinding(3)"
+                      aria-label="Inspect P1 PASS PASS_SATISFIED">
+                <span class="badge badge-pass">✓ PASS</span>
+              </button>
+              
+            </td>
+            
+          </tr>
+          
+          <tr data-matrix-row data-row-verdicts="PASS,VIOLATION">
+            <td>
+              <div class="post-mini">
+                <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMjAgMjEwIiB3aWR0aD0iMzIwIiBoZWlnaHQ9IjIxMCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImdfUDIiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjZmZmMWU2Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2ZmZDZiYSIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjMyMCIgaGVpZ2h0PSIyMTAiIHJ4PSIxNiIgZmlsbD0idXJsKCNnX1AyKSIvPgogIDxjaXJjbGUgY3g9IjI3NSIgY3k9IjQwIiByPSI1NiIgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIwLjMyIi8+CiAgPGNpcmNsZSBjeD0iNDIiIGN5PSIxODAiIHI9IjQ4IiBmaWxsPSIjZDk3NzA2IiBmaWxsLW9wYWNpdHk9IjAuMTAiLz4KICAKICAgICAgICA8cmVjdCB4PSIxMzIiIHk9Ijg4IiB3aWR0aD0iNTYiIGhlaWdodD0iODQiIHJ4PSIxMiIgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIwLjg4IiBzdHJva2U9IiNkOTc3MDYiIHN0cm9rZS13aWR0aD0iMi41Ii8+CiAgICAgICAgPHJlY3QgeD0iMTQ3IiB5PSI2NCIgd2lkdGg9IjI2IiBoZWlnaHQ9IjI0IiByeD0iNCIgZmlsbD0iI2Q5NzcwNiIgLz4KICAgICAgICA8cGF0aCBkPSJNMTU2IDQ0IGg4IGwyIDIwIGgtMTIgeiIgZmlsbD0iIzQ3NTU2OSIvPgogICAgICAgIDxjaXJjbGUgY3g9IjE2MCIgY3k9IjEzMCIgcj0iMTYiIGZpbGw9IiNmZWYzYzciIC8+CiAgICAgICAgPHBhdGggZD0iTTE2MCAxMTggYzYgOCA5IDEzIDkgMTcgYTkgOSAwIDAgMSAtMTggMCBjMCAtNCAzIC05IDkgLTE3IHoiIGZpbGw9IiNkOTc3MDYiLz4KICAgICAgICAKICA8cmVjdCB4PSIxNCIgeT0iMTQiIHdpZHRoPSI2OCIgaGVpZ2h0PSIyNCIgcng9IjEyIiBmaWxsPSIjMGYxNzJhIiBmaWxsLW9wYWNpdHk9IjAuNzgiLz4KICA8dGV4dCB4PSI0OCIgeT0iMzAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmZmZmYiPlJFRUw8L3RleHQ+CiAgPHJlY3QgeD0iMjUwIiB5PSIxNCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjI0IiByeD0iMTIiIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC44OCIvPgogIDx0ZXh0IHg9IjI3OCIgeT0iMzAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwZjE3MmEiPlAyPC90ZXh0PgogIDx0ZXh0IHg9IjE2MCIgeT0iMTkyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMGYxNzJhIj5MdW1lbiBTa2luY2FyZSDCtyBIeWRyYXRpb24gU2VydW08L3RleHQ+Cjwvc3ZnPg==" alt="Post P2 preview" />
+                <div>
+                  <div><strong>P2</strong> · @alexrivers</div>
+                  <div style="font-size:0.75rem; color: var(--muted);">instagram reel</div>
+                </div>
+              </div>
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="PASS"
+                      data-finding-idx="4"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'PASS' ? 'opacity-25' : ''"
+                      @click="openFinding(4)"
+                      aria-label="Inspect P2 PASS PASS_SATISFIED">
+                <span class="badge badge-pass">✓ PASS</span>
+              </button>
+              
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="PASS"
+                      data-finding-idx="5"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'PASS' ? 'opacity-25' : ''"
+                      @click="openFinding(5)"
+                      aria-label="Inspect P2 PASS PASS_SATISFIED">
+                <span class="badge badge-pass">✓ PASS</span>
+              </button>
+              
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="VIOLATION"
+                      data-finding-idx="6"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'VIOLATION' ? 'opacity-25' : ''"
+                      @click="openFinding(6)"
+                      aria-label="Inspect P2 VIOLATION MISSING_DISCLOSURE">
+                <span class="badge badge-violation">✕ VIOLATION</span>
+              </button>
+              
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="PASS"
+                      data-finding-idx="7"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'PASS' ? 'opacity-25' : ''"
+                      @click="openFinding(7)"
+                      aria-label="Inspect P2 PASS PASS_SATISFIED">
+                <span class="badge badge-pass">✓ PASS</span>
+              </button>
+              
+            </td>
+            
+          </tr>
+          
+        </tbody>
+      </table>
+    </div>
+  </section>
+  
+  <section class="card" aria-labelledby="heading-B2">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+      <h2 id="heading-B2" class="text-lg font-bold" style="margin:0;">
+        Brief <code>B2</code>
+      </h2>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        
+        
+        <button type="button"
+                class="cell-btn"
+                data-finding-idx="9"
+                data-verdict="CONFLICT"
+                @click="openFinding(9)"
+                aria-label="Inspect B2 CONFLICT CONFLICTING_DEADLINES">
+          <span class="badge badge-conflict">⚡ CONFLICT</span>
+          <code>CONFLICTING_DEADLINES</code>
+        </button>
+        
+        
+        <button type="button"
+                class="cell-btn"
+                data-finding-idx="18"
+                data-verdict="PASS"
+                @click="openFinding(18)"
+                aria-label="Inspect B2 PASS PASS_SATISFIED">
+          <span class="badge badge-pass">✓ PASS</span>
+          <code>PASS_SATISFIED</code>
+        </button>
+        
+      </div>
+    </div>
+
+    <h3 class="text-sm font-bold uppercase tracking-wider" style="margin:0 0 8px; color: var(--muted);">Requirements</h3>
+    <div style="overflow-x:auto; margin-bottom:18px;">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th><th>Type</th><th>Value</th><th>Mandatory</th><th>Confidence</th><th>Ambiguity</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+          <tr>
+            <td><code>B2-R01</code></td>
+            <td>HASHTAG</td>
+            <td>aurabotanics</td>
+            <td>Yes </td>
+            <td>1.00</td>
+            <td>
+              
+              <span class="badge badge-pass">✓ CLEAR</span>
+              
+            </td>
+          </tr>
+          
+          <tr>
+            <td><code>B2-R02</code></td>
+            <td>HASHTAG</td>
+            <td>calmmist</td>
+            <td>Yes </td>
+            <td>1.00</td>
+            <td>
+              
+              <span class="badge badge-pass">✓ CLEAR</span>
+              
+            </td>
+          </tr>
+          
+          <tr>
+            <td><code>B2-R03</code></td>
+            <td>DISCLOSURE</td>
+            <td>tags=[&#39;#ad&#39;, &#39;paid partnership&#39;], placement=anywhere</td>
+            <td>Yes </td>
+            <td>1.00</td>
+            <td>
+              
+              <span class="badge badge-pass">✓ CLEAR</span>
+              
+            </td>
+          </tr>
+          
+          <tr>
+            <td><code>B2-R04</code></td>
+            <td>DELIVERABLE</td>
+            <td>2x instagram static (OPEN)</td>
+            <td>Yes </td>
+            <td>1.00</td>
+            <td>
+              
+              <span class="badge badge-pass">✓ CLEAR</span>
+              
+            </td>
+          </tr>
+          
+          <tr>
+            <td><code>B2-R05</code></td>
+            <td>DEADLINE</td>
+            <td>2026-11-15 23:59:00+05:30</td>
+            <td>Yes </td>
+            <td>1.00</td>
+            <td>
+              
+              <span class="badge badge-pass">✓ CLEAR</span>
+              
+            </td>
+          </tr>
+          
+          <tr>
+            <td><code>B2-R06</code></td>
+            <td>DEADLINE</td>
+            <td>2026-11-22 23:59:00+05:30</td>
+            <td>Yes </td>
+            <td>1.00</td>
+            <td>
+              
+              <span class="badge badge-pass">✓ CLEAR</span>
+              
+            </td>
+          </tr>
+          
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="text-sm font-bold uppercase tracking-wider" style="margin:0 0 8px; color: var(--muted);">
+      Posts × Requirements Matrix <span class="no-print" style="font-weight:400;">(click any cell to inspect evidence)</span>
+    </h3>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Post</th>
+            
+            <th><code>B2-R01</code><br/><span style="font-weight:400; font-size:0.7rem;">HASHTAG</span></th>
+            
+            <th><code>B2-R02</code><br/><span style="font-weight:400; font-size:0.7rem;">HASHTAG</span></th>
+            
+            <th><code>B2-R03</code><br/><span style="font-weight:400; font-size:0.7rem;">DISCLOSURE</span></th>
+            
+            <th><code>B2-R05 / B2-R06</code><br/><span style="font-weight:400; font-size:0.7rem;">DEADLINE (CONFLICT)</span></th>
+            
+          </tr>
+        </thead>
+        <tbody>
+          
+          <tr data-matrix-row data-row-verdicts="PASS,UNKNOWN">
+            <td>
+              <div class="post-mini">
+                <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMjAgMjEwIiB3aWR0aD0iMzIwIiBoZWlnaHQ9IjIxMCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImdfUDMiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjZWNmZGY1Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2JiZjdkMCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjMyMCIgaGVpZ2h0PSIyMTAiIHJ4PSIxNiIgZmlsbD0idXJsKCNnX1AzKSIvPgogIDxjaXJjbGUgY3g9IjI3NSIgY3k9IjQwIiByPSI1NiIgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIwLjMyIi8+CiAgPGNpcmNsZSBjeD0iNDIiIGN5PSIxODAiIHI9IjQ4IiBmaWxsPSIjMDU5NjY5IiBmaWxsLW9wYWNpdHk9IjAuMTAiLz4KICAKICAgICAgICA8cmVjdCB4PSIxMzQiIHk9Ijg0IiB3aWR0aD0iNTIiIGhlaWdodD0iOTAiIHJ4PSIxNiIgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIwLjg4IiBzdHJva2U9IiMwNTk2NjkiIHN0cm9rZS13aWR0aD0iMi41Ii8+CiAgICAgICAgPHJlY3QgeD0iMTQ4IiB5PSI2MCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iIzA1OTY2OSIgLz4KICAgICAgICA8Y2lyY2xlIGN4PSIyMDQiIGN5PSI3MiIgcj0iNSIgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIwLjg1Ii8+CiAgICAgICAgPGNpcmNsZSBjeD0iMjE4IiBjeT0iNjAiIHI9IjMuNSIgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIwLjciLz4KICAgICAgICA8Y2lyY2xlIGN4PSIyMTgiIGN5PSI4NCIgcj0iMyIgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIwLjciLz4KICAgICAgICA8cGF0aCBkPSJNMTQ4IDEzNCBxMTIgLTE4IDI0IDAgcS0xMiAxOCAtMjQgMCB6IiBmaWxsPSIjZDFmYWU1IiBzdHJva2U9IiMwNTk2NjkiIHN0cm9rZS13aWR0aD0iMS44Ii8+CiAgICAgICAgCiAgPHJlY3QgeD0iMTQiIHk9IjE0IiB3aWR0aD0iNjgiIGhlaWdodD0iMjQiIHJ4PSIxMiIgZmlsbD0iIzBmMTcyYSIgZmlsbC1vcGFjaXR5PSIwLjc4Ii8+CiAgPHRleHQgeD0iNDgiIHk9IjMwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjZmZmZmZmIj5TVEFUSUM8L3RleHQ+CiAgPHJlY3QgeD0iMjUwIiB5PSIxNCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjI0IiByeD0iMTIiIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC44OCIvPgogIDx0ZXh0IHg9IjI3OCIgeT0iMzAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwZjE3MmEiPlAzPC90ZXh0PgogIDx0ZXh0IHg9IjE2MCIgeT0iMTkyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMGYxNzJhIj5BdXJhIEJvdGFuaWNzIMK3IENhbG0gTWlzdDwvdGV4dD4KPC9zdmc+" alt="Post P3 preview" />
+                <div>
+                  <div><strong>P3</strong> · @mayaskin</div>
+                  <div style="font-size:0.75rem; color: var(--muted);">instagram static</div>
+                </div>
+              </div>
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="PASS"
+                      data-finding-idx="10"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'PASS' ? 'opacity-25' : ''"
+                      @click="openFinding(10)"
+                      aria-label="Inspect P3 PASS PASS_SATISFIED">
+                <span class="badge badge-pass">✓ PASS</span>
+              </button>
+              
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="PASS"
+                      data-finding-idx="11"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'PASS' ? 'opacity-25' : ''"
+                      @click="openFinding(11)"
+                      aria-label="Inspect P3 PASS PASS_SATISFIED">
+                <span class="badge badge-pass">✓ PASS</span>
+              </button>
+              
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="PASS"
+                      data-finding-idx="12"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'PASS' ? 'opacity-25' : ''"
+                      @click="openFinding(12)"
+                      aria-label="Inspect P3 PASS PASS_SATISFIED">
+                <span class="badge badge-pass">✓ PASS</span>
+              </button>
+              
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="UNKNOWN"
+                      data-finding-idx="13"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'UNKNOWN' ? 'opacity-25' : ''"
+                      @click="openFinding(13)"
+                      aria-label="Inspect P3 UNKNOWN BLOCKED_BY_CONFLICT">
+                <span class="badge badge-unknown">? UNKNOWN</span>
+              </button>
+              
+            </td>
+            
+          </tr>
+          
+          <tr data-matrix-row data-row-verdicts="PASS,VIOLATION">
+            <td>
+              <div class="post-mini">
+                <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMjAgMjEwIiB3aWR0aD0iMzIwIiBoZWlnaHQ9IjIxMCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImdfUDQiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjZWNmZGY1Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2JiZjdkMCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjMyMCIgaGVpZ2h0PSIyMTAiIHJ4PSIxNiIgZmlsbD0idXJsKCNnX1A0KSIvPgogIDxjaXJjbGUgY3g9IjI3NSIgY3k9IjQwIiByPSI1NiIgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIwLjMyIi8+CiAgPGNpcmNsZSBjeD0iNDIiIGN5PSIxODAiIHI9IjQ4IiBmaWxsPSIjMDU5NjY5IiBmaWxsLW9wYWNpdHk9IjAuMTAiLz4KICAKICAgICAgICA8cmVjdCB4PSIxMzQiIHk9Ijg0IiB3aWR0aD0iNTIiIGhlaWdodD0iOTAiIHJ4PSIxNiIgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIwLjg4IiBzdHJva2U9IiMwNTk2NjkiIHN0cm9rZS13aWR0aD0iMi41Ii8+CiAgICAgICAgPHJlY3QgeD0iMTQ4IiB5PSI2MCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgZmlsbD0iIzA1OTY2OSIgLz4KICAgICAgICA8Y2lyY2xlIGN4PSIyMDQiIGN5PSI3MiIgcj0iNSIgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIwLjg1Ii8+CiAgICAgICAgPGNpcmNsZSBjeD0iMjE4IiBjeT0iNjAiIHI9IjMuNSIgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIwLjciLz4KICAgICAgICA8Y2lyY2xlIGN4PSIyMTgiIGN5PSI4NCIgcj0iMyIgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIwLjciLz4KICAgICAgICA8cGF0aCBkPSJNMTQ4IDEzNCBxMTIgLTE4IDI0IDAgcS0xMiAxOCAtMjQgMCB6IiBmaWxsPSIjZDFmYWU1IiBzdHJva2U9IiMwNTk2NjkiIHN0cm9rZS13aWR0aD0iMS44Ii8+CiAgICAgICAgCiAgPHJlY3QgeD0iMTQiIHk9IjE0IiB3aWR0aD0iNjgiIGhlaWdodD0iMjQiIHJ4PSIxMiIgZmlsbD0iIzBmMTcyYSIgZmlsbC1vcGFjaXR5PSIwLjc4Ii8+CiAgPHRleHQgeD0iNDgiIHk9IjMwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjZmZmZmZmIj5TVEFUSUM8L3RleHQ+CiAgPHJlY3QgeD0iMjUwIiB5PSIxNCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjI0IiByeD0iMTIiIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC44OCIvPgogIDx0ZXh0IHg9IjI3OCIgeT0iMzAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwZjE3MmEiPlA0PC90ZXh0PgogIDx0ZXh0IHg9IjE2MCIgeT0iMTkyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMGYxNzJhIj5BdXJhIEJvdGFuaWNzIMK3IENhbG0gTWlzdDwvdGV4dD4KPC9zdmc+" alt="Post P4 preview" />
+                <div>
+                  <div><strong>P4</strong> · @mayaskin</div>
+                  <div style="font-size:0.75rem; color: var(--muted);">instagram static</div>
+                </div>
+              </div>
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="PASS"
+                      data-finding-idx="14"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'PASS' ? 'opacity-25' : ''"
+                      @click="openFinding(14)"
+                      aria-label="Inspect P4 PASS PASS_SATISFIED">
+                <span class="badge badge-pass">✓ PASS</span>
+              </button>
+              
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="PASS"
+                      data-finding-idx="15"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'PASS' ? 'opacity-25' : ''"
+                      @click="openFinding(15)"
+                      aria-label="Inspect P4 PASS PASS_SATISFIED">
+                <span class="badge badge-pass">✓ PASS</span>
+              </button>
+              
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="PASS"
+                      data-finding-idx="16"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'PASS' ? 'opacity-25' : ''"
+                      @click="openFinding(16)"
+                      aria-label="Inspect P4 PASS PASS_SATISFIED">
+                <span class="badge badge-pass">✓ PASS</span>
+              </button>
+              
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="VIOLATION"
+                      data-finding-idx="17"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'VIOLATION' ? 'opacity-25' : ''"
+                      @click="openFinding(17)"
+                      aria-label="Inspect P4 VIOLATION LATE_POST">
+                <span class="badge badge-violation">✕ VIOLATION</span>
+              </button>
+              
+            </td>
+            
+          </tr>
+          
+        </tbody>
+      </table>
+    </div>
+  </section>
+  
+  <section class="card" aria-labelledby="heading-B3">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+      <h2 id="heading-B3" class="text-lg font-bold" style="margin:0;">
+        Brief <code>B3</code>
+      </h2>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        
+        
+        <button type="button"
+                class="cell-btn"
+                data-finding-idx="27"
+                data-verdict="PASS"
+                @click="openFinding(27)"
+                aria-label="Inspect B3 PASS PASS_SATISFIED">
+          <span class="badge badge-pass">✓ PASS</span>
+          <code>PASS_SATISFIED</code>
+        </button>
+        
+      </div>
+    </div>
+
+    <h3 class="text-sm font-bold uppercase tracking-wider" style="margin:0 0 8px; color: var(--muted);">Requirements</h3>
+    <div style="overflow-x:auto; margin-bottom:18px;">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th><th>Type</th><th>Value</th><th>Mandatory</th><th>Confidence</th><th>Ambiguity</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+          <tr>
+            <td><code>B3-R01</code></td>
+            <td>HASHTAG</td>
+            <td>vedapure</td>
+            <td>Yes </td>
+            <td>1.00</td>
+            <td>
+              
+              <span class="badge badge-pass">✓ CLEAR</span>
+              
+            </td>
+          </tr>
+          
+          <tr>
+            <td><code>B3-R02</code></td>
+            <td>HASHTAG</td>
+            <td>barriercare</td>
+            <td>Yes </td>
+            <td>1.00</td>
+            <td>
+              
+              <span class="badge badge-pass">✓ CLEAR</span>
+              
+            </td>
+          </tr>
+          
+          <tr>
+            <td><code>B3-R03</code></td>
+            <td>DISCLOSURE</td>
+            <td>tags=[&#39;#ad&#39;, &#39;#sponsored&#39;, &#39;paid partnership&#39;], placement=unspecified</td>
+            <td>Yes </td>
+            <td>0.85</td>
+            <td>
+              
+              <span class="badge badge-unknown">? AMBIGUOUS</span>
+              
+            </td>
+          </tr>
+          
+          <tr>
+            <td><code>B3-R04</code></td>
+            <td>DELIVERABLE</td>
+            <td>2x instagram reel (OPEN)</td>
+            <td>Yes </td>
+            <td>1.00</td>
+            <td>
+              
+              <span class="badge badge-pass">✓ CLEAR</span>
+              
+            </td>
+          </tr>
+          
+          <tr>
+            <td><code>B3-R05</code></td>
+            <td>DEADLINE</td>
+            <td>2026-11-28 23:59:00+05:30</td>
+            <td>Yes </td>
+            <td>1.00</td>
+            <td>
+              
+              <span class="badge badge-pass">✓ CLEAR</span>
+              
+            </td>
+          </tr>
+          
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="text-sm font-bold uppercase tracking-wider" style="margin:0 0 8px; color: var(--muted);">
+      Posts × Requirements Matrix <span class="no-print" style="font-weight:400;">(click any cell to inspect evidence)</span>
+    </h3>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Post</th>
+            
+            <th><code>B3-R01</code><br/><span style="font-weight:400; font-size:0.7rem;">HASHTAG</span></th>
+            
+            <th><code>B3-R02</code><br/><span style="font-weight:400; font-size:0.7rem;">HASHTAG</span></th>
+            
+            <th><code>B3-R03</code><br/><span style="font-weight:400; font-size:0.7rem;">DISCLOSURE</span></th>
+            
+            <th><code>B3-R05</code><br/><span style="font-weight:400; font-size:0.7rem;">DEADLINE</span></th>
+            
+          </tr>
+        </thead>
+        <tbody>
+          
+          <tr data-matrix-row data-row-verdicts="PASS">
+            <td>
+              <div class="post-mini">
+                <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMjAgMjEwIiB3aWR0aD0iMzIwIiBoZWlnaHQ9IjIxMCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImdfUDUiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjZWVmMmZmIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2M3ZDJmZSIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjMyMCIgaGVpZ2h0PSIyMTAiIHJ4PSIxNiIgZmlsbD0idXJsKCNnX1A1KSIvPgogIDxjaXJjbGUgY3g9IjI3NSIgY3k9IjQwIiByPSI1NiIgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIwLjMyIi8+CiAgPGNpcmNsZSBjeD0iNDIiIGN5PSIxODAiIHI9IjQ4IiBmaWxsPSIjNGY0NmU1IiBmaWxsLW9wYWNpdHk9IjAuMTAiLz4KICAKICAgICAgICA8cmVjdCB4PSIxMTgiIHk9IjEwNiIgd2lkdGg9Ijg0IiBoZWlnaHQ9IjU4IiByeD0iMTQiIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC45MiIgc3Ryb2tlPSIjNGY0NmU1IiBzdHJva2Utd2lkdGg9IjIuNSIvPgogICAgICAgIDxyZWN0IHg9IjEyMiIgeT0iODgiIHdpZHRoPSI3NiIgaGVpZ2h0PSIyMCIgcng9IjgiIGZpbGw9IiM0ZjQ2ZTUiIC8+CiAgICAgICAgPHJlY3QgeD0iMTM0IiB5PSIxMjQiIHdpZHRoPSI1MiIgaGVpZ2h0PSIyMiIgcng9IjYiIGZpbGw9IiNlMGU3ZmYiLz4KICAgICAgICAKICA8cmVjdCB4PSIxNCIgeT0iMTQiIHdpZHRoPSI2OCIgaGVpZ2h0PSIyNCIgcng9IjEyIiBmaWxsPSIjMGYxNzJhIiBmaWxsLW9wYWNpdHk9IjAuNzgiLz4KICA8dGV4dCB4PSI0OCIgeT0iMzAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmZmZmYiPlJFRUw8L3RleHQ+CiAgPHJlY3QgeD0iMjUwIiB5PSIxNCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjI0IiByeD0iMTIiIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC44OCIvPgogIDx0ZXh0IHg9IjI3OCIgeT0iMzAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwZjE3MmEiPlA1PC90ZXh0PgogIDx0ZXh0IHg9IjE2MCIgeT0iMTkyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMGYxNzJhIj5WZWRhUHVyZSDCtyBCYXJyaWVyIENyZWFtPC90ZXh0Pgo8L3N2Zz4=" alt="Post P5 preview" />
+                <div>
+                  <div><strong>P5</strong> · @rohancreates</div>
+                  <div style="font-size:0.75rem; color: var(--muted);">instagram reel</div>
+                </div>
+              </div>
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="PASS"
+                      data-finding-idx="19"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'PASS' ? 'opacity-25' : ''"
+                      @click="openFinding(19)"
+                      aria-label="Inspect P5 PASS PASS_SATISFIED">
+                <span class="badge badge-pass">✓ PASS</span>
+              </button>
+              
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="PASS"
+                      data-finding-idx="20"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'PASS' ? 'opacity-25' : ''"
+                      @click="openFinding(20)"
+                      aria-label="Inspect P5 PASS PASS_SATISFIED">
+                <span class="badge badge-pass">✓ PASS</span>
+              </button>
+              
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="PASS"
+                      data-finding-idx="21"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'PASS' ? 'opacity-25' : ''"
+                      @click="openFinding(21)"
+                      aria-label="Inspect P5 PASS PASS_SATISFIED">
+                <span class="badge badge-pass">✓ PASS</span>
+              </button>
+              
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="PASS"
+                      data-finding-idx="22"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'PASS' ? 'opacity-25' : ''"
+                      @click="openFinding(22)"
+                      aria-label="Inspect P5 PASS PASS_SATISFIED">
+                <span class="badge badge-pass">✓ PASS</span>
+              </button>
+              
+            </td>
+            
+          </tr>
+          
+          <tr data-matrix-row data-row-verdicts="PASS,UNKNOWN">
+            <td>
+              <div class="post-mini">
+                <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMjAgMjEwIiB3aWR0aD0iMzIwIiBoZWlnaHQ9IjIxMCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImdfUDYiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjZWVmMmZmIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2M3ZDJmZSIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjMyMCIgaGVpZ2h0PSIyMTAiIHJ4PSIxNiIgZmlsbD0idXJsKCNnX1A2KSIvPgogIDxjaXJjbGUgY3g9IjI3NSIgY3k9IjQwIiByPSI1NiIgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIwLjMyIi8+CiAgPGNpcmNsZSBjeD0iNDIiIGN5PSIxODAiIHI9IjQ4IiBmaWxsPSIjNGY0NmU1IiBmaWxsLW9wYWNpdHk9IjAuMTAiLz4KICAKICAgICAgICA8cmVjdCB4PSIxMTgiIHk9IjEwNiIgd2lkdGg9Ijg0IiBoZWlnaHQ9IjU4IiByeD0iMTQiIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC45MiIgc3Ryb2tlPSIjNGY0NmU1IiBzdHJva2Utd2lkdGg9IjIuNSIvPgogICAgICAgIDxyZWN0IHg9IjEyMiIgeT0iODgiIHdpZHRoPSI3NiIgaGVpZ2h0PSIyMCIgcng9IjgiIGZpbGw9IiM0ZjQ2ZTUiIC8+CiAgICAgICAgPHJlY3QgeD0iMTM0IiB5PSIxMjQiIHdpZHRoPSI1MiIgaGVpZ2h0PSIyMiIgcng9IjYiIGZpbGw9IiNlMGU3ZmYiLz4KICAgICAgICAKICA8cmVjdCB4PSIxNCIgeT0iMTQiIHdpZHRoPSI2OCIgaGVpZ2h0PSIyNCIgcng9IjEyIiBmaWxsPSIjMGYxNzJhIiBmaWxsLW9wYWNpdHk9IjAuNzgiLz4KICA8dGV4dCB4PSI0OCIgeT0iMzAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmZmZmYiPlJFRUw8L3RleHQ+CiAgPHJlY3QgeD0iMjUwIiB5PSIxNCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjI0IiByeD0iMTIiIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC44OCIvPgogIDx0ZXh0IHg9IjI3OCIgeT0iMzAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwZjE3MmEiPlA2PC90ZXh0PgogIDx0ZXh0IHg9IjE2MCIgeT0iMTkyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMGYxNzJhIj5WZWRhUHVyZSDCtyBCYXJyaWVyIENyZWFtPC90ZXh0Pgo8L3N2Zz4=" alt="Post P6 preview" />
+                <div>
+                  <div><strong>P6</strong> · @rohancreates</div>
+                  <div style="font-size:0.75rem; color: var(--muted);">instagram reel</div>
+                </div>
+              </div>
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="PASS"
+                      data-finding-idx="23"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'PASS' ? 'opacity-25' : ''"
+                      @click="openFinding(23)"
+                      aria-label="Inspect P6 PASS PASS_SATISFIED">
+                <span class="badge badge-pass">✓ PASS</span>
+              </button>
+              
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="PASS"
+                      data-finding-idx="24"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'PASS' ? 'opacity-25' : ''"
+                      @click="openFinding(24)"
+                      aria-label="Inspect P6 PASS PASS_SATISFIED">
+                <span class="badge badge-pass">✓ PASS</span>
+              </button>
+              
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="UNKNOWN"
+                      data-finding-idx="25"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'UNKNOWN' ? 'opacity-25' : ''"
+                      @click="openFinding(25)"
+                      aria-label="Inspect P6 UNKNOWN POSSIBLE_MEDIA_DISCLOSURE">
+                <span class="badge badge-unknown">? UNKNOWN</span>
+              </button>
+              
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="PASS"
+                      data-finding-idx="26"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'PASS' ? 'opacity-25' : ''"
+                      @click="openFinding(26)"
+                      aria-label="Inspect P6 PASS PASS_SATISFIED">
+                <span class="badge badge-pass">✓ PASS</span>
+              </button>
+              
+            </td>
+            
+          </tr>
+          
+        </tbody>
+      </table>
+    </div>
+  </section>
+  
+  <section class="card" aria-labelledby="heading-B4">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+      <h2 id="heading-B4" class="text-lg font-bold" style="margin:0;">
+        Brief <code>B4</code>
+      </h2>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        
+        
+        <button type="button"
+                class="cell-btn"
+                data-finding-idx="36"
+                data-verdict="PASS"
+                @click="openFinding(36)"
+                aria-label="Inspect B4 PASS PASS_SATISFIED">
+          <span class="badge badge-pass">✓ PASS</span>
+          <code>PASS_SATISFIED</code>
+        </button>
+        
+      </div>
+    </div>
+
+    <h3 class="text-sm font-bold uppercase tracking-wider" style="margin:0 0 8px; color: var(--muted);">Requirements</h3>
+    <div style="overflow-x:auto; margin-bottom:18px;">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th><th>Type</th><th>Value</th><th>Mandatory</th><th>Confidence</th><th>Ambiguity</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+          <tr>
+            <td><code>B4-R01</code></td>
+            <td>HASHTAG</td>
+            <td>terraroast</td>
+            <td>Yes </td>
+            <td>1.00</td>
+            <td>
+              
+              <span class="badge badge-pass">✓ CLEAR</span>
+              
+            </td>
+          </tr>
+          
+          <tr>
+            <td><code>B4-R02</code></td>
+            <td>HASHTAG</td>
+            <td>coldbrewritual</td>
+            <td>Yes </td>
+            <td>1.00</td>
+            <td>
+              
+              <span class="badge badge-pass">✓ CLEAR</span>
+              
+            </td>
+          </tr>
+          
+          <tr>
+            <td><code>B4-R03</code></td>
+            <td>DISCLOSURE</td>
+            <td>tags=[&#39;#ad&#39;, &#39;paid partnership&#39;], placement=anywhere</td>
+            <td>Yes </td>
+            <td>1.00</td>
+            <td>
+              
+              <span class="badge badge-pass">✓ CLEAR</span>
+              
+            </td>
+          </tr>
+          
+          <tr>
+            <td><code>B4-R04</code></td>
+            <td>DELIVERABLE</td>
+            <td>2x instagram reel (OPEN)</td>
+            <td>Yes </td>
+            <td>1.00</td>
+            <td>
+              
+              <span class="badge badge-pass">✓ CLEAR</span>
+              
+            </td>
+          </tr>
+          
+          <tr>
+            <td><code>B4-R05</code></td>
+            <td>DEADLINE</td>
+            <td>2026-11-18 18:00:00+05:30</td>
+            <td>Yes </td>
+            <td>1.00</td>
+            <td>
+              
+              <span class="badge badge-pass">✓ CLEAR</span>
+              
+            </td>
+          </tr>
+          
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="text-sm font-bold uppercase tracking-wider" style="margin:0 0 8px; color: var(--muted);">
+      Posts × Requirements Matrix <span class="no-print" style="font-weight:400;">(click any cell to inspect evidence)</span>
+    </h3>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Post</th>
+            
+            <th><code>B4-R01</code><br/><span style="font-weight:400; font-size:0.7rem;">HASHTAG</span></th>
+            
+            <th><code>B4-R02</code><br/><span style="font-weight:400; font-size:0.7rem;">HASHTAG</span></th>
+            
+            <th><code>B4-R03</code><br/><span style="font-weight:400; font-size:0.7rem;">DISCLOSURE</span></th>
+            
+            <th><code>B4-R05</code><br/><span style="font-weight:400; font-size:0.7rem;">DEADLINE</span></th>
+            
+          </tr>
+        </thead>
+        <tbody>
+          
+          <tr data-matrix-row data-row-verdicts="PASS,VIOLATION">
+            <td>
+              <div class="post-mini">
+                <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMjAgMjEwIiB3aWR0aD0iMzIwIiBoZWlnaHQ9IjIxMCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImdfUDciIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjZmVmM2M3Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2RlYjg4NyIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjMyMCIgaGVpZ2h0PSIyMTAiIHJ4PSIxNiIgZmlsbD0idXJsKCNnX1A3KSIvPgogIDxjaXJjbGUgY3g9IjI3NSIgY3k9IjQwIiByPSI1NiIgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIwLjMyIi8+CiAgPGNpcmNsZSBjeD0iNDIiIGN5PSIxODAiIHI9IjQ4IiBmaWxsPSIjNzgzNTBmIiBmaWxsLW9wYWNpdHk9IjAuMTAiLz4KICAKICAgICAgICA8cGF0aCBkPSJNMTI4IDc2IGg2NCBsLTggOTYgaC00OCB6IiBmaWxsPSIjZmZmZmZmIiBmaWxsLW9wYWNpdHk9IjAuNTUiIHN0cm9rZT0iIzc4MzUwZiIgc3Ryb2tlLXdpZHRoPSIyLjUiLz4KICAgICAgICA8cGF0aCBkPSJNMTMyIDEwNCBoNTYgbC02IDY0IGgtNDQgeiIgZmlsbD0iIzc4MzUwZiIgZmlsbC1vcGFjaXR5PSIwLjgyIi8+CiAgICAgICAgPHJlY3QgeD0iMTQyIiB5PSIxMTIiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgcng9IjMiIHRyYW5zZm9ybT0icm90YXRlKDE0IDE1MCAxMjApIiBmaWxsPSIjZmVmM2M3IiBmaWxsLW9wYWNpdHk9IjAuNzUiLz4KICAgICAgICA8cmVjdCB4PSIxNjIiIHk9IjEyMiIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiByeD0iMyIgdHJhbnNmb3JtPSJyb3RhdGUoLTEwIDE2OSAxMjkpIiBmaWxsPSIjZmVmM2M3IiBmaWxsLW9wYWNpdHk9IjAuNzUiLz4KICAgICAgICA8bGluZSB4MT0iMTc2IiB5MT0iNTAiIHgyPSIxNjIiIHkyPSIxMDQiIHN0cm9rZT0iIzMzNDE1NSIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICAgICAgICAKICA8cmVjdCB4PSIxNCIgeT0iMTQiIHdpZHRoPSI2OCIgaGVpZ2h0PSIyNCIgcng9IjEyIiBmaWxsPSIjMGYxNzJhIiBmaWxsLW9wYWNpdHk9IjAuNzgiLz4KICA8dGV4dCB4PSI0OCIgeT0iMzAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmZmZmYiPlJFRUw8L3RleHQ+CiAgPHJlY3QgeD0iMjUwIiB5PSIxNCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjI0IiByeD0iMTIiIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC44OCIvPgogIDx0ZXh0IHg9IjI3OCIgeT0iMzAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwZjE3MmEiPlA3PC90ZXh0PgogIDx0ZXh0IHg9IjE2MCIgeT0iMTkyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMGYxNzJhIj5UZXJyYVJvYXN0IMK3IENvbGQgQnJldyBSaXR1YWw8L3RleHQ+Cjwvc3ZnPg==" alt="Post P7 preview" />
+                <div>
+                  <div><strong>P7</strong> · @priyabrews</div>
+                  <div style="font-size:0.75rem; color: var(--muted);">instagram reel</div>
+                </div>
+              </div>
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="PASS"
+                      data-finding-idx="28"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'PASS' ? 'opacity-25' : ''"
+                      @click="openFinding(28)"
+                      aria-label="Inspect P7 PASS PASS_SATISFIED">
+                <span class="badge badge-pass">✓ PASS</span>
+              </button>
+              
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="PASS"
+                      data-finding-idx="29"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'PASS' ? 'opacity-25' : ''"
+                      @click="openFinding(29)"
+                      aria-label="Inspect P7 PASS PASS_SATISFIED">
+                <span class="badge badge-pass">✓ PASS</span>
+              </button>
+              
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="PASS"
+                      data-finding-idx="30"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'PASS' ? 'opacity-25' : ''"
+                      @click="openFinding(30)"
+                      aria-label="Inspect P7 PASS PASS_SATISFIED">
+                <span class="badge badge-pass">✓ PASS</span>
+              </button>
+              
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="VIOLATION"
+                      data-finding-idx="31"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'VIOLATION' ? 'opacity-25' : ''"
+                      @click="openFinding(31)"
+                      aria-label="Inspect P7 VIOLATION LATE_POST">
+                <span class="badge badge-violation">✕ VIOLATION</span>
+              </button>
+              
+            </td>
+            
+          </tr>
+          
+          <tr data-matrix-row data-row-verdicts="PASS,UNKNOWN">
+            <td>
+              <div class="post-mini">
+                <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMjAgMjEwIiB3aWR0aD0iMzIwIiBoZWlnaHQ9IjIxMCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImdfUDgiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjZmVmM2M3Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2RlYjg4NyIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjMyMCIgaGVpZ2h0PSIyMTAiIHJ4PSIxNiIgZmlsbD0idXJsKCNnX1A4KSIvPgogIDxjaXJjbGUgY3g9IjI3NSIgY3k9IjQwIiByPSI1NiIgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIwLjMyIi8+CiAgPGNpcmNsZSBjeD0iNDIiIGN5PSIxODAiIHI9IjQ4IiBmaWxsPSIjNzgzNTBmIiBmaWxsLW9wYWNpdHk9IjAuMTAiLz4KICAKICAgICAgICA8cGF0aCBkPSJNMTI4IDc2IGg2NCBsLTggOTYgaC00OCB6IiBmaWxsPSIjZmZmZmZmIiBmaWxsLW9wYWNpdHk9IjAuNTUiIHN0cm9rZT0iIzc4MzUwZiIgc3Ryb2tlLXdpZHRoPSIyLjUiLz4KICAgICAgICA8cGF0aCBkPSJNMTMyIDEwNCBoNTYgbC02IDY0IGgtNDQgeiIgZmlsbD0iIzc4MzUwZiIgZmlsbC1vcGFjaXR5PSIwLjgyIi8+CiAgICAgICAgPHJlY3QgeD0iMTQyIiB5PSIxMTIiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgcng9IjMiIHRyYW5zZm9ybT0icm90YXRlKDE0IDE1MCAxMjApIiBmaWxsPSIjZmVmM2M3IiBmaWxsLW9wYWNpdHk9IjAuNzUiLz4KICAgICAgICA8cmVjdCB4PSIxNjIiIHk9IjEyMiIgd2lkdGg9IjE0IiBoZWlnaHQ9IjE0IiByeD0iMyIgdHJhbnNmb3JtPSJyb3RhdGUoLTEwIDE2OSAxMjkpIiBmaWxsPSIjZmVmM2M3IiBmaWxsLW9wYWNpdHk9IjAuNzUiLz4KICAgICAgICA8bGluZSB4MT0iMTc2IiB5MT0iNTAiIHgyPSIxNjIiIHkyPSIxMDQiIHN0cm9rZT0iIzMzNDE1NSIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICAgICAgICAKICA8cmVjdCB4PSIxNCIgeT0iMTQiIHdpZHRoPSI2OCIgaGVpZ2h0PSIyNCIgcng9IjEyIiBmaWxsPSIjMGYxNzJhIiBmaWxsLW9wYWNpdHk9IjAuNzgiLz4KICA8dGV4dCB4PSI0OCIgeT0iMzAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmZmZmYiPlJFRUw8L3RleHQ+CiAgPHJlY3QgeD0iMjUwIiB5PSIxNCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjI0IiByeD0iMTIiIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC44OCIvPgogIDx0ZXh0IHg9IjI3OCIgeT0iMzAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwZjE3MmEiPlA4PC90ZXh0PgogIDx0ZXh0IHg9IjE2MCIgeT0iMTkyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMGYxNzJhIj5UZXJyYVJvYXN0IMK3IENvbGQgQnJldyBSaXR1YWw8L3RleHQ+Cjwvc3ZnPg==" alt="Post P8 preview" />
+                <div>
+                  <div><strong>P8</strong> · @priyabrews</div>
+                  <div style="font-size:0.75rem; color: var(--muted);">instagram reel</div>
+                </div>
+              </div>
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="PASS"
+                      data-finding-idx="32"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'PASS' ? 'opacity-25' : ''"
+                      @click="openFinding(32)"
+                      aria-label="Inspect P8 PASS PASS_SATISFIED">
+                <span class="badge badge-pass">✓ PASS</span>
+              </button>
+              
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="PASS"
+                      data-finding-idx="33"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'PASS' ? 'opacity-25' : ''"
+                      @click="openFinding(33)"
+                      aria-label="Inspect P8 PASS PASS_SATISFIED">
+                <span class="badge badge-pass">✓ PASS</span>
+              </button>
+              
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="PASS"
+                      data-finding-idx="34"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'PASS' ? 'opacity-25' : ''"
+                      @click="openFinding(34)"
+                      aria-label="Inspect P8 PASS PASS_SATISFIED">
+                <span class="badge badge-pass">✓ PASS</span>
+              </button>
+              
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="UNKNOWN"
+                      data-finding-idx="35"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'UNKNOWN' ? 'opacity-25' : ''"
+                      @click="openFinding(35)"
+                      aria-label="Inspect P8 UNKNOWN NO_TIMESTAMP">
+                <span class="badge badge-unknown">? UNKNOWN</span>
+              </button>
+              
+            </td>
+            
+          </tr>
+          
+        </tbody>
+      </table>
+    </div>
+  </section>
+  
+  <section class="card" aria-labelledby="heading-B5">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+      <h2 id="heading-B5" class="text-lg font-bold" style="margin:0;">
+        Brief <code>B5</code>
+      </h2>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        
+        
+        <button type="button"
+                class="cell-btn"
+                data-finding-idx="45"
+                data-verdict="VIOLATION"
+                @click="openFinding(45)"
+                aria-label="Inspect B5 VIOLATION COUNT_SHORTFALL">
+          <span class="badge badge-violation">✕ VIOLATION</span>
+          <code>COUNT_SHORTFALL</code>
+        </button>
+        
+      </div>
+    </div>
+
+    <h3 class="text-sm font-bold uppercase tracking-wider" style="margin:0 0 8px; color: var(--muted);">Requirements</h3>
+    <div style="overflow-x:auto; margin-bottom:18px;">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th><th>Type</th><th>Value</th><th>Mandatory</th><th>Confidence</th><th>Ambiguity</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+          <tr>
+            <td><code>B5-R01</code></td>
+            <td>HASHTAG</td>
+            <td>aerohydrate</td>
+            <td>Yes </td>
+            <td>1.00</td>
+            <td>
+              
+              <span class="badge badge-pass">✓ CLEAR</span>
+              
+            </td>
+          </tr>
+          
+          <tr>
+            <td><code>B5-R02</code></td>
+            <td>HASHTAG</td>
+            <td>hydratesmart</td>
+            <td>Yes </td>
+            <td>1.00</td>
+            <td>
+              
+              <span class="badge badge-pass">✓ CLEAR</span>
+              
+            </td>
+          </tr>
+          
+          <tr>
+            <td><code>B5-R03</code></td>
+            <td>DISCLOSURE</td>
+            <td>tags=[&#39;#ad&#39;], placement=anywhere</td>
+            <td>Yes </td>
+            <td>1.00</td>
+            <td>
+              
+              <span class="badge badge-pass">✓ CLEAR</span>
+              
+            </td>
+          </tr>
+          
+          <tr>
+            <td><code>B5-R04</code></td>
+            <td>DELIVERABLE</td>
+            <td>2x instagram reel (ENDED)</td>
+            <td>Yes </td>
+            <td>1.00</td>
+            <td>
+              
+              <span class="badge badge-pass">✓ CLEAR</span>
+              
+            </td>
+          </tr>
+          
+          <tr>
+            <td><code>B5-R05</code></td>
+            <td>DEADLINE</td>
+            <td>2026-11-25 23:59:00+05:30</td>
+            <td>Yes </td>
+            <td>1.00</td>
+            <td>
+              
+              <span class="badge badge-pass">✓ CLEAR</span>
+              
+            </td>
+          </tr>
+          
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="text-sm font-bold uppercase tracking-wider" style="margin:0 0 8px; color: var(--muted);">
+      Posts × Requirements Matrix <span class="no-print" style="font-weight:400;">(click any cell to inspect evidence)</span>
+    </h3>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Post</th>
+            
+            <th><code>B5-R01</code><br/><span style="font-weight:400; font-size:0.7rem;">HASHTAG</span></th>
+            
+            <th><code>B5-R02</code><br/><span style="font-weight:400; font-size:0.7rem;">HASHTAG</span></th>
+            
+            <th><code>B5-R03</code><br/><span style="font-weight:400; font-size:0.7rem;">DISCLOSURE</span></th>
+            
+            <th><code>B5-R05</code><br/><span style="font-weight:400; font-size:0.7rem;">DEADLINE</span></th>
+            
+          </tr>
+        </thead>
+        <tbody>
+          
+          <tr data-matrix-row data-row-verdicts="PASS">
+            <td>
+              <div class="post-mini">
+                <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMjAgMjEwIiB3aWR0aD0iMzIwIiBoZWlnaHQ9IjIxMCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImdfUDkiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjZWNmZWZmIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2E1ZjNmYyIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjMyMCIgaGVpZ2h0PSIyMTAiIHJ4PSIxNiIgZmlsbD0idXJsKCNnX1A5KSIvPgogIDxjaXJjbGUgY3g9IjI3NSIgY3k9IjQwIiByPSI1NiIgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIwLjMyIi8+CiAgPGNpcmNsZSBjeD0iNDIiIGN5PSIxODAiIHI9IjQ4IiBmaWxsPSIjMDI4NGM3IiBmaWxsLW9wYWNpdHk9IjAuMTAiLz4KICAKICAgIDxyZWN0IHg9IjEzNiIgeT0iNzYiIHdpZHRoPSI0OCIgaGVpZ2h0PSI5NiIgcng9IjE0IiBmaWxsPSIjZmZmZmZmIiBmaWxsLW9wYWNpdHk9IjAuODgiIHN0cm9rZT0iIzAyODRjNyIgc3Ryb2tlLXdpZHRoPSIyLjUiLz4KICAgIDxyZWN0IHg9IjE0NiIgeT0iNTgiIHdpZHRoPSIyOCIgaGVpZ2h0PSIxOCIgcng9IjUiIGZpbGw9IiMwMjg0YzciIC8+CiAgICA8cGF0aCBkPSJNMTQ2IDExOCBsMTQgLTE2IGwxNCAxNiBsLTE0IDE4IHoiIGZpbGw9IiNjZmZhZmUiIHN0cm9rZT0iIzAyODRjNyIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgICAKICA8cmVjdCB4PSIxNCIgeT0iMTQiIHdpZHRoPSI2OCIgaGVpZ2h0PSIyNCIgcng9IjEyIiBmaWxsPSIjMGYxNzJhIiBmaWxsLW9wYWNpdHk9IjAuNzgiLz4KICA8dGV4dCB4PSI0OCIgeT0iMzAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmZmZmYiPlJFRUw8L3RleHQ+CiAgPHJlY3QgeD0iMjUwIiB5PSIxNCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjI0IiByeD0iMTIiIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC44OCIvPgogIDx0ZXh0IHg9IjI3OCIgeT0iMzAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwZjE3MmEiPlA5PC90ZXh0PgogIDx0ZXh0IHg9IjE2MCIgeT0iMTkyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMGYxNzJhIj5BZXJvSHlkcmF0ZSDCtyBFbGVjdHJvbHl0ZSBTZXJpZXM8L3RleHQ+Cjwvc3ZnPg==" alt="Post P9 preview" />
+                <div>
+                  <div><strong>P9</strong> · @kabirmoves</div>
+                  <div style="font-size:0.75rem; color: var(--muted);">instagram reel</div>
+                </div>
+              </div>
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="PASS"
+                      data-finding-idx="37"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'PASS' ? 'opacity-25' : ''"
+                      @click="openFinding(37)"
+                      aria-label="Inspect P9 PASS PASS_SATISFIED">
+                <span class="badge badge-pass">✓ PASS</span>
+              </button>
+              
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="PASS"
+                      data-finding-idx="38"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'PASS' ? 'opacity-25' : ''"
+                      @click="openFinding(38)"
+                      aria-label="Inspect P9 PASS PASS_SATISFIED">
+                <span class="badge badge-pass">✓ PASS</span>
+              </button>
+              
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="PASS"
+                      data-finding-idx="39"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'PASS' ? 'opacity-25' : ''"
+                      @click="openFinding(39)"
+                      aria-label="Inspect P9 PASS PASS_SATISFIED">
+                <span class="badge badge-pass">✓ PASS</span>
+              </button>
+              
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="PASS"
+                      data-finding-idx="40"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'PASS' ? 'opacity-25' : ''"
+                      @click="openFinding(40)"
+                      aria-label="Inspect P9 PASS PASS_SATISFIED">
+                <span class="badge badge-pass">✓ PASS</span>
+              </button>
+              
+            </td>
+            
+          </tr>
+          
+          <tr data-matrix-row data-row-verdicts="PASS,UNKNOWN">
+            <td>
+              <div class="post-mini">
+                <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMjAgMjEwIiB3aWR0aD0iMzIwIiBoZWlnaHQ9IjIxMCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImdfUDEwIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2VjZmVmZiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNhNWYzZmMiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSIzMjAiIGhlaWdodD0iMjEwIiByeD0iMTYiIGZpbGw9InVybCgjZ19QMTApIi8+CiAgPGNpcmNsZSBjeD0iMjc1IiBjeT0iNDAiIHI9IjU2IiBmaWxsPSIjZmZmZmZmIiBmaWxsLW9wYWNpdHk9IjAuMzIiLz4KICA8Y2lyY2xlIGN4PSI0MiIgY3k9IjE4MCIgcj0iNDgiIGZpbGw9IiMwMjg0YzciIGZpbGwtb3BhY2l0eT0iMC4xMCIvPgogIAogICAgPHJlY3QgeD0iMTM2IiB5PSI3NiIgd2lkdGg9IjQ4IiBoZWlnaHQ9Ijk2IiByeD0iMTQiIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC44OCIgc3Ryb2tlPSIjMDI4NGM3IiBzdHJva2Utd2lkdGg9IjIuNSIvPgogICAgPHJlY3QgeD0iMTQ2IiB5PSI1OCIgd2lkdGg9IjI4IiBoZWlnaHQ9IjE4IiByeD0iNSIgZmlsbD0iIzAyODRjNyIgLz4KICAgIDxwYXRoIGQ9Ik0xNDYgMTE4IGwxNCAtMTYgbDE0IDE2IGwtMTQgMTggeiIgZmlsbD0iI2NmZmFmZSIgc3Ryb2tlPSIjMDI4NGM3IiBzdHJva2Utd2lkdGg9IjIiLz4KICAgIAogIDxyZWN0IHg9IjE0IiB5PSIxNCIgd2lkdGg9IjY4IiBoZWlnaHQ9IjI0IiByeD0iMTIiIGZpbGw9IiMwZjE3MmEiIGZpbGwtb3BhY2l0eT0iMC43OCIvPgogIDx0ZXh0IHg9IjQ4IiB5PSIzMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI2ZmZmZmZiI+U1RBVElDPC90ZXh0PgogIDxyZWN0IHg9IjI1MCIgeT0iMTQiIHdpZHRoPSI1NiIgaGVpZ2h0PSIyNCIgcng9IjEyIiBmaWxsPSIjZmZmZmZmIiBmaWxsLW9wYWNpdHk9IjAuODgiLz4KICA8dGV4dCB4PSIyNzgiIHk9IjMwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMGYxNzJhIj5QMTA8L3RleHQ+CiAgPHRleHQgeD0iMTYwIiB5PSIxOTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwZjE3MmEiPkFlcm9IeWRyYXRlIMK3IEVsZWN0cm9seXRlIFNlcmllczwvdGV4dD4KPC9zdmc+" alt="Post P10 preview" />
+                <div>
+                  <div><strong>P10</strong> · @kabirmoves</div>
+                  <div style="font-size:0.75rem; color: var(--muted);">instagram static</div>
+                </div>
+              </div>
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="UNKNOWN"
+                      data-finding-idx="41"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'UNKNOWN' ? 'opacity-25' : ''"
+                      @click="openFinding(41)"
+                      aria-label="Inspect P10 UNKNOWN TRUNCATED_CAPTION">
+                <span class="badge badge-unknown">? UNKNOWN</span>
+              </button>
+              
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="UNKNOWN"
+                      data-finding-idx="42"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'UNKNOWN' ? 'opacity-25' : ''"
+                      @click="openFinding(42)"
+                      aria-label="Inspect P10 UNKNOWN TRUNCATED_CAPTION">
+                <span class="badge badge-unknown">? UNKNOWN</span>
+              </button>
+              
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="UNKNOWN"
+                      data-finding-idx="43"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'UNKNOWN' ? 'opacity-25' : ''"
+                      @click="openFinding(43)"
+                      aria-label="Inspect P10 UNKNOWN TRUNCATED_CAPTION">
+                <span class="badge badge-unknown">? UNKNOWN</span>
+              </button>
+              
+            </td>
+            
+            <td>
+              
+              
+              <button type="button"
+                      class="cell-btn"
+                      data-cell-verdict="PASS"
+                      data-finding-idx="44"
+                      :class="activeVerdict !== 'ALL' && activeVerdict !== 'PASS' ? 'opacity-25' : ''"
+                      @click="openFinding(44)"
+                      aria-label="Inspect P10 PASS PASS_SATISFIED">
+                <span class="badge badge-pass">✓ PASS</span>
+              </button>
+              
+            </td>
+            
+          </tr>
+          
+        </tbody>
+      </table>
+    </div>
+  </section>
+  
+</div>
+
+<!-- Accessible Side Drawer -->
+<div id="evidence-drawer"
+     class="drawer-backdrop drawer-hidden no-print"
+     :class="selectedFinding ? '' : 'drawer-hidden'"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="drawer-title"
+     @click.self="closeDrawer()">
+  <div class="drawer-panel">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:14px;">
+      <h2 id="drawer-title" class="text-lg font-bold" style="margin:0;">Finding Evidence Details</h2>
+      <button type="button"
+              id="drawer-close-btn"
+              @click="closeDrawer()"
+              class="px-3 py-1 rounded-lg text-sm font-semibold"
+              style="border:1px solid var(--border); background:var(--surface-alt); cursor:pointer;">
+        ✕ Close (Esc)
+      </button>
+    </div>
+
+    <div id="drawer-body" x-show="selectedFinding">
+      <template x-if="selectedFinding">
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <span class="badge" :class="badgeClass(selectedFinding.verdict)" x-text="badgeLabel(selectedFinding.verdict)"></span>
+            <code x-text="selectedFinding.reason_code"></code>
+            <span style="font-size:0.82rem; color: var(--muted);">
+              Brief <code x-text="selectedFinding.brief_id"></code>
+              <span x-show="selectedFinding.post_id"> · Post <code x-text="selectedFinding.post_id"></code></span>
+            </span>
+          </div>
+
+          <div>
+            <div class="text-xs font-bold uppercase" style="color: var(--muted); margin-bottom:4px;">Explanation</div>
+            <p style="margin:0; font-size:0.9rem;" x-text="selectedFinding.explanation"></p>
+          </div>
+
+          <div>
+            <div class="text-xs font-bold uppercase" style="color: var(--muted); margin-bottom:6px;">Brief Evidence Quotes</div>
+            <template x-for="ev in selectedFinding.requirement_evidence" :key="ev.doc_id + '-' + ev.start + '-' + ev.end">
+              <div style="padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:var(--surface-alt); margin-bottom:6px; font-size:0.84rem;">
+                <code x-text="ev.doc_id + ' [' + ev.start + ':' + ev.end + ']'"></code>
+                <div style="margin-top:4px;" x-text="'&quot;' + ev.quote + '&quot;'"></div>
+              </div>
+            </template>
+            <p x-show="!selectedFinding.requirement_evidence.length" style="font-size:0.82rem; color: var(--muted); margin:0;">
+              No verified brief span (dropped or ungrounded).
+            </p>
+          </div>
+
+          <div>
+            <div class="text-xs font-bold uppercase" style="color: var(--muted); margin-bottom:6px;">Post Field / Evidence Compared</div>
+            <template x-for="(pev, idx) in selectedFinding.post_evidence" :key="idx">
+              <div style="padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:var(--surface-alt); margin-bottom:6px; font-size:0.84rem;">
+                <template x-if="pev.quote !== undefined">
+                  <div>
+                    <code x-text="pev.doc_id + ' [' + pev.start + ':' + pev.end + ']'"></code>
+                    <div style="margin-top:4px;" x-text="'&quot;' + pev.quote + '&quot;'"></div>
+                  </div>
+                </template>
+                <template x-if="pev.field !== undefined">
+                  <div>
+                    <code x-text="pev.post_id + '.' + pev.field"></code>
+                    <pre style="margin:6px 0 0; white-space:pre-wrap; font-size:0.8rem;" x-text="JSON.stringify(pev.value)"></pre>
+                  </div>
+                </template>
+              </div>
+            </template>
+            <p x-show="!selectedFinding.post_evidence.length" style="font-size:0.82rem; color: var(--muted); margin:0;">
+              No post field attached (brief-level check).
+            </p>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+</div>
+
+<script id="briefcheck-data" type="application/json">{"run_id":"run-8504cf81","generated_at":"2026-12-13T17:23:03.343781+05:30","extractor_mode":"rules","degraded":false,"errors":[],"requirements":[{"id":"B1-R01","brief_id":"B1","type":"HASHTAG","value":"lumenglow","mandatory":true,"forbidden":false,"evidence":[{"doc_id":"B1","start":730,"end":775,"quote":"Required hashtags: #LumenGlow, #LumenSkincare"}],"confidence":1.0,"ambiguous":false,"notes":null},{"id":"B1-R02","brief_id":"B1","type":"HASHTAG","value":"lumenskincare","mandatory":true,"forbidden":false,"evidence":[{"doc_id":"B1","start":730,"end":775,"quote":"Required hashtags: #LumenGlow, #LumenSkincare"}],"confidence":1.0,"ambiguous":false,"notes":null},{"id":"B1-R03","brief_id":"B1","type":"DISCLOSURE","value":{"accepted_tags":["#ad","#sponsored"],"placement":"caption_start","wording_rule":"Must include #ad or #sponsored at the start of the caption (within the first 125 characters) in accordance with ASCI and FTC influencer transparency standards."},"mandatory":true,"forbidden":false,"evidence":[{"doc_id":"B1","start":776,"end":947,"quote":"Disclosure: Must include #ad or #sponsored at the start of the caption (within the first 125 characters) in accordance with ASCI and FTC influencer transparency standards."}],"confidence":1.0,"ambiguous":false,"notes":null},{"id":"B1-R04","brief_id":"B1","type":"DELIVERABLE","value":{"format":"reel","count":2,"platform":"instagram","period_ended":false},"mandatory":true,"forbidden":false,"evidence":[{"doc_id":"B1","start":948,"end":979,"quote":"Deliverables: 2 Instagram Reels"}],"confidence":1.0,"ambiguous":false,"notes":null},{"id":"B1-R05","brief_id":"B1","type":"DEADLINE","value":"2026-11-20T23:59:00+05:30","mandatory":true,"forbidden":false,"evidence":[{"doc_id":"B1","start":980,"end":1011,"quote":"Deadline: 2026-11-20 23:59 IST\n"}],"confidence":1.0,"ambiguous":false,"notes":null},{"id":"B2-R01","brief_id":"B2","type":"HASHTAG","value":"aurabotanics","mandatory":true,"forbidden":false,"evidence":[{"doc_id":"B2","start":608,"end":651,"quote":"Required hashtags: #AuraBotanics, #CalmMist"}],"confidence":1.0,"ambiguous":false,"notes":null},{"id":"B2-R02","brief_id":"B2","type":"HASHTAG","value":"calmmist","mandatory":true,"forbidden":false,"evidence":[{"doc_id":"B2","start":608,"end":651,"quote":"Required hashtags: #AuraBotanics, #CalmMist"}],"confidence":1.0,"ambiguous":false,"notes":null},{"id":"B2-R03","brief_id":"B2","type":"DISCLOSURE","value":{"accepted_tags":["#ad","paid partnership"],"placement":"anywhere","wording_rule":"Must include #ad or Paid Partnership anywhere in the caption so followers recognize the commercial relationship."},"mandatory":true,"forbidden":false,"evidence":[{"doc_id":"B2","start":652,"end":776,"quote":"Disclosure: Must include #ad or Paid Partnership anywhere in the caption so followers recognize the commercial relationship."}],"confidence":1.0,"ambiguous":false,"notes":null},{"id":"B2-R04","brief_id":"B2","type":"DELIVERABLE","value":{"format":"static","count":2,"platform":"instagram","period_ended":false},"mandatory":true,"forbidden":false,"evidence":[{"doc_id":"B2","start":777,"end":815,"quote":"Deliverables: 2 Instagram Static Posts"}],"confidence":1.0,"ambiguous":false,"notes":null},{"id":"B2-R05","brief_id":"B2","type":"DEADLINE","value":"2026-11-15T23:59:00+05:30","mandatory":true,"forbidden":false,"evidence":[{"doc_id":"B2","start":816,"end":847,"quote":"Deadline: 2026-11-15 23:59 IST\n"}],"confidence":1.0,"ambiguous":false,"notes":null},{"id":"B2-R06","brief_id":"B2","type":"DEADLINE","value":"2026-11-22T23:59:00+05:30","mandatory":true,"forbidden":false,"evidence":[{"doc_id":"B2","start":1333,"end":1365,"quote":"Deadline: 2026-11-22 23:59 IST\n\n"}],"confidence":1.0,"ambiguous":false,"notes":"Extracted from Amendment section."},{"id":"B3-R01","brief_id":"B3","type":"HASHTAG","value":"vedapure","mandatory":true,"forbidden":false,"evidence":[{"doc_id":"B3","start":592,"end":634,"quote":"Required hashtags: #VedaPure, #BarrierCare"}],"confidence":1.0,"ambiguous":false,"notes":null},{"id":"B3-R02","brief_id":"B3","type":"HASHTAG","value":"barriercare","mandatory":true,"forbidden":false,"evidence":[{"doc_id":"B3","start":592,"end":634,"quote":"Required hashtags: #VedaPure, #BarrierCare"}],"confidence":1.0,"ambiguous":false,"notes":null},{"id":"B3-R03","brief_id":"B3","type":"DISCLOSURE","value":{"accepted_tags":["#ad","#sponsored","paid partnership"],"placement":"unspecified","wording_rule":"Creator must disclose the partnership clearly to followers."},"mandatory":true,"forbidden":false,"evidence":[{"doc_id":"B3","start":635,"end":706,"quote":"Disclosure: Creator must disclose the partnership clearly to followers."}],"confidence":0.85,"ambiguous":true,"notes":"Disclosure wording is vague; no explicit required tags specified."},{"id":"B3-R04","brief_id":"B3","type":"DELIVERABLE","value":{"format":"reel","count":2,"platform":"instagram","period_ended":false},"mandatory":true,"forbidden":false,"evidence":[{"doc_id":"B3","start":707,"end":738,"quote":"Deliverables: 2 Instagram Reels"}],"confidence":1.0,"ambiguous":false,"notes":null},{"id":"B3-R05","brief_id":"B3","type":"DEADLINE","value":"2026-11-28T23:59:00+05:30","mandatory":true,"forbidden":false,"evidence":[{"doc_id":"B3","start":739,"end":770,"quote":"Deadline: 2026-11-28 23:59 IST\n"}],"confidence":1.0,"ambiguous":false,"notes":null},{"id":"B4-R01","brief_id":"B4","type":"HASHTAG","value":"terraroast","mandatory":true,"forbidden":false,"evidence":[{"doc_id":"B4","start":555,"end":602,"quote":"Required hashtags: #TerraRoast, #ColdBrewRitual"}],"confidence":1.0,"ambiguous":false,"notes":null},{"id":"B4-R02","brief_id":"B4","type":"HASHTAG","value":"coldbrewritual","mandatory":true,"forbidden":false,"evidence":[{"doc_id":"B4","start":555,"end":602,"quote":"Required hashtags: #TerraRoast, #ColdBrewRitual"}],"confidence":1.0,"ambiguous":false,"notes":null},{"id":"B4-R03","brief_id":"B4","type":"DISCLOSURE","value":{"accepted_tags":["#ad","paid partnership"],"placement":"anywhere","wording_rule":"Must include #ad or Paid Partnership anywhere in the caption."},"mandatory":true,"forbidden":false,"evidence":[{"doc_id":"B4","start":603,"end":676,"quote":"Disclosure: Must include #ad or Paid Partnership anywhere in the caption."}],"confidence":1.0,"ambiguous":false,"notes":null},{"id":"B4-R04","brief_id":"B4","type":"DELIVERABLE","value":{"format":"reel","count":2,"platform":"instagram","period_ended":false},"mandatory":true,"forbidden":false,"evidence":[{"doc_id":"B4","start":677,"end":708,"quote":"Deliverables: 2 Instagram Reels"}],"confidence":1.0,"ambiguous":false,"notes":null},{"id":"B4-R05","brief_id":"B4","type":"DEADLINE","value":"2026-11-18T18:00:00+05:30","mandatory":true,"forbidden":false,"evidence":[{"doc_id":"B4","start":709,"end":740,"quote":"Deadline: 2026-11-18 18:00 IST\n"}],"confidence":1.0,"ambiguous":false,"notes":null},{"id":"B5-R01","brief_id":"B5","type":"HASHTAG","value":"aerohydrate","mandatory":true,"forbidden":false,"evidence":[{"doc_id":"B5","start":568,"end":614,"quote":"Required hashtags: #AeroHydrate, #HydrateSmart"}],"confidence":1.0,"ambiguous":false,"notes":null},{"id":"B5-R02","brief_id":"B5","type":"HASHTAG","value":"hydratesmart","mandatory":true,"forbidden":false,"evidence":[{"doc_id":"B5","start":568,"end":614,"quote":"Required hashtags: #AeroHydrate, #HydrateSmart"}],"confidence":1.0,"ambiguous":false,"notes":null},{"id":"B5-R03","brief_id":"B5","type":"DISCLOSURE","value":{"accepted_tags":["#ad"],"placement":"anywhere","wording_rule":"Must include #ad anywhere in the caption."},"mandatory":true,"forbidden":false,"evidence":[{"doc_id":"B5","start":615,"end":668,"quote":"Disclosure: Must include #ad anywhere in the caption."}],"confidence":1.0,"ambiguous":false,"notes":null},{"id":"B5-R04","brief_id":"B5","type":"DELIVERABLE","value":{"format":"reel","count":2,"platform":"instagram","period_ended":true},"mandatory":true,"forbidden":false,"evidence":[{"doc_id":"B5","start":669,"end":725,"quote":"Deliverables: 2 Instagram Reels (Campaign Status: ENDED)"}],"confidence":1.0,"ambiguous":false,"notes":null},{"id":"B5-R05","brief_id":"B5","type":"DEADLINE","value":"2026-11-25T23:59:00+05:30","mandatory":true,"forbidden":false,"evidence":[{"doc_id":"B5","start":726,"end":757,"quote":"Deadline: 2026-11-25 23:59 IST\n"}],"confidence":1.0,"ambiguous":false,"notes":null}],"findings":[{"brief_id":"B1","post_id":"P1","requirement_ids":["B1-R01"],"verdict":"PASS","reason_code":"PASS_SATISFIED","explanation":"Required hashtag '#lumenglow' is present.","requirement_evidence":[{"doc_id":"B1","start":730,"end":775,"quote":"Required hashtags: #LumenGlow, #LumenSkincare"}],"post_evidence":[{"doc_id":"P1","start":31,"end":41,"quote":"#LumenGlow"}]},{"brief_id":"B1","post_id":"P1","requirement_ids":["B1-R02"],"verdict":"PASS","reason_code":"PASS_SATISFIED","explanation":"Required hashtag '#lumenskincare' is present.","requirement_evidence":[{"doc_id":"B1","start":730,"end":775,"quote":"Required hashtags: #LumenGlow, #LumenSkincare"}],"post_evidence":[{"doc_id":"P1","start":46,"end":60,"quote":"#LumenSkincare"}]},{"brief_id":"B1","post_id":"P1","requirement_ids":["B1-R03"],"verdict":"PASS","reason_code":"PASS_SATISFIED","explanation":"Required disclosure ('#ad') appears at caption start.","requirement_evidence":[{"doc_id":"B1","start":776,"end":947,"quote":"Disclosure: Must include #ad or #sponsored at the start of the caption (within the first 125 characters) in accordance with ASCI and FTC influencer transparency standards."}],"post_evidence":[{"doc_id":"P1","start":0,"end":3,"quote":"#ad"}]},{"brief_id":"B1","post_id":"P1","requirement_ids":["B1-R05"],"verdict":"PASS","reason_code":"PASS_SATISFIED","explanation":"Posted at 2026-11-18T18:30:00+05:30 on/before deadline 2026-11-20T23:59:00+05:30.","requirement_evidence":[{"doc_id":"B1","start":980,"end":1011,"quote":"Deadline: 2026-11-20 23:59 IST\n"}],"post_evidence":[{"post_id":"P1","field":"posted_at","value":"2026-11-18T18:30:00+05:30"}]},{"brief_id":"B1","post_id":"P2","requirement_ids":["B1-R01"],"verdict":"PASS","reason_code":"PASS_SATISFIED","explanation":"Required hashtag '#lumenglow' is present.","requirement_evidence":[{"doc_id":"B1","start":730,"end":775,"quote":"Required hashtags: #LumenGlow, #LumenSkincare"}],"post_evidence":[{"doc_id":"P2","start":47,"end":57,"quote":"#LumenGlow"}]},{"brief_id":"B1","post_id":"P2","requirement_ids":["B1-R02"],"verdict":"PASS","reason_code":"PASS_SATISFIED","explanation":"Required hashtag '#lumenskincare' is present.","requirement_evidence":[{"doc_id":"B1","start":730,"end":775,"quote":"Required hashtags: #LumenGlow, #LumenSkincare"}],"post_evidence":[{"doc_id":"P2","start":58,"end":72,"quote":"#LumenSkincare"}]},{"brief_id":"B1","post_id":"P2","requirement_ids":["B1-R03"],"verdict":"VIOLATION","reason_code":"MISSING_DISCLOSURE","explanation":"Full caption lacks required disclosure (['#ad', '#sponsored']) with has_media_disclosure_label=False.","requirement_evidence":[{"doc_id":"B1","start":776,"end":947,"quote":"Disclosure: Must include #ad or #sponsored at the start of the caption (within the first 125 characters) in accordance with ASCI and FTC influencer transparency standards."}],"post_evidence":[{"post_id":"P2","field":"caption","value":"Evening skincare reset with my favorite serum! #LumenGlow #LumenSkincare"},{"post_id":"P2","field":"has_media_disclosure_label","value":false}]},{"brief_id":"B1","post_id":"P2","requirement_ids":["B1-R05"],"verdict":"PASS","reason_code":"PASS_SATISFIED","explanation":"Posted at 2026-11-19T20:15:00+05:30 on/before deadline 2026-11-20T23:59:00+05:30.","requirement_evidence":[{"doc_id":"B1","start":980,"end":1011,"quote":"Deadline: 2026-11-20 23:59 IST\n"}],"post_evidence":[{"post_id":"P2","field":"posted_at","value":"2026-11-19T20:15:00+05:30"}]},{"brief_id":"B1","post_id":null,"requirement_ids":["B1-R04"],"verdict":"PASS","reason_code":"PASS_SATISFIED","explanation":"Delivered 2 instagram reel(s), meeting contracted 2.","requirement_evidence":[{"doc_id":"B1","start":948,"end":979,"quote":"Deliverables: 2 Instagram Reels"}],"post_evidence":[{"post_id":"BRIEF_SUMMARY","field":"delivered_instagram_reel","value":{"count":2,"post_ids":["P1","P2"]}}]},{"brief_id":"B2","post_id":null,"requirement_ids":["B2-R05","B2-R06"],"verdict":"CONFLICT","reason_code":"CONFLICTING_DEADLINES","explanation":"Brief specifies conflicting deadlines across clauses/amendments: 2026-11-15T23:59:00+05:30, 2026-11-22T23:59:00+05:30","requirement_evidence":[{"doc_id":"B2","start":816,"end":847,"quote":"Deadline: 2026-11-15 23:59 IST\n"},{"doc_id":"B2","start":1333,"end":1365,"quote":"Deadline: 2026-11-22 23:59 IST\n\n"}],"post_evidence":[]},{"brief_id":"B2","post_id":"P3","requirement_ids":["B2-R01"],"verdict":"PASS","reason_code":"PASS_SATISFIED","explanation":"Required hashtag '#aurabotanics' is present.","requirement_evidence":[{"doc_id":"B2","start":608,"end":651,"quote":"Required hashtags: #AuraBotanics, #CalmMist"}],"post_evidence":[{"doc_id":"P3","start":31,"end":44,"quote":"#AuraBotanics"}]},{"brief_id":"B2","post_id":"P3","requirement_ids":["B2-R02"],"verdict":"PASS","reason_code":"PASS_SATISFIED","explanation":"Required hashtag '#calmmist' is present.","requirement_evidence":[{"doc_id":"B2","start":608,"end":651,"quote":"Required hashtags: #AuraBotanics, #CalmMist"}],"post_evidence":[{"doc_id":"P3","start":45,"end":54,"quote":"#CalmMist"}]},{"brief_id":"B2","post_id":"P3","requirement_ids":["B2-R03"],"verdict":"PASS","reason_code":"PASS_SATISFIED","explanation":"Required disclosure ('#ad') found in caption.","requirement_evidence":[{"doc_id":"B2","start":652,"end":776,"quote":"Disclosure: Must include #ad or Paid Partnership anywhere in the caption so followers recognize the commercial relationship."}],"post_evidence":[{"doc_id":"P3","start":0,"end":3,"quote":"#ad"}]},{"brief_id":"B2","post_id":"P3","requirement_ids":["B2-R05","B2-R06"],"verdict":"UNKNOWN","reason_code":"BLOCKED_BY_CONFLICT","explanation":"Cannot adjudicate deadline compliance because brief contains conflicting deadlines and post does not violate every reading.","requirement_evidence":[{"doc_id":"B2","start":816,"end":847,"quote":"Deadline: 2026-11-15 23:59 IST\n"},{"doc_id":"B2","start":1333,"end":1365,"quote":"Deadline: 2026-11-22 23:59 IST\n\n"}],"post_evidence":[{"post_id":"P3","field":"posted_at","value":"2026-11-18T14:00:00+05:30"}]},{"brief_id":"B2","post_id":"P4","requirement_ids":["B2-R01"],"verdict":"PASS","reason_code":"PASS_SATISFIED","explanation":"Required hashtag '#aurabotanics' is present.","requirement_evidence":[{"doc_id":"B2","start":608,"end":651,"quote":"Required hashtags: #AuraBotanics, #CalmMist"}],"post_evidence":[{"doc_id":"P4","start":36,"end":49,"quote":"#AuraBotanics"}]},{"brief_id":"B2","post_id":"P4","requirement_ids":["B2-R02"],"verdict":"PASS","reason_code":"PASS_SATISFIED","explanation":"Required hashtag '#calmmist' is present.","requirement_evidence":[{"doc_id":"B2","start":608,"end":651,"quote":"Required hashtags: #AuraBotanics, #CalmMist"}],"post_evidence":[{"doc_id":"P4","start":50,"end":59,"quote":"#CalmMist"}]},{"brief_id":"B2","post_id":"P4","requirement_ids":["B2-R03"],"verdict":"PASS","reason_code":"PASS_SATISFIED","explanation":"Required disclosure ('#ad') found in caption.","requirement_evidence":[{"doc_id":"B2","start":652,"end":776,"quote":"Disclosure: Must include #ad or Paid Partnership anywhere in the caption so followers recognize the commercial relationship."}],"post_evidence":[{"doc_id":"P4","start":0,"end":3,"quote":"#ad"}]},{"brief_id":"B2","post_id":"P4","requirement_ids":["B2-R05","B2-R06"],"verdict":"VIOLATION","reason_code":"LATE_POST","explanation":"Post timestamp 2026-11-25T10:00:00+05:30 is after EVERY conflicting deadline (2026-11-15T23:59:00+05:30, 2026-11-22T23:59:00+05:30); violation holds under every reading of the conflict.","requirement_evidence":[{"doc_id":"B2","start":816,"end":847,"quote":"Deadline: 2026-11-15 23:59 IST\n"},{"doc_id":"B2","start":1333,"end":1365,"quote":"Deadline: 2026-11-22 23:59 IST\n\n"}],"post_evidence":[{"post_id":"P4","field":"posted_at","value":"2026-11-25T10:00:00+05:30"}]},{"brief_id":"B2","post_id":null,"requirement_ids":["B2-R04"],"verdict":"PASS","reason_code":"PASS_SATISFIED","explanation":"Delivered 2 instagram static(s), meeting contracted 2.","requirement_evidence":[{"doc_id":"B2","start":777,"end":815,"quote":"Deliverables: 2 Instagram Static Posts"}],"post_evidence":[{"post_id":"BRIEF_SUMMARY","field":"delivered_instagram_static","value":{"count":2,"post_ids":["P3","P4"]}}]},{"brief_id":"B3","post_id":"P5","requirement_ids":["B3-R01"],"verdict":"PASS","reason_code":"PASS_SATISFIED","explanation":"Required hashtag '#vedapure' is present.","requirement_evidence":[{"doc_id":"B3","start":592,"end":634,"quote":"Required hashtags: #VedaPure, #BarrierCare"}],"post_evidence":[{"doc_id":"P5","start":37,"end":46,"quote":"#VedaPure"}]},{"brief_id":"B3","post_id":"P5","requirement_ids":["B3-R02"],"verdict":"PASS","reason_code":"PASS_SATISFIED","explanation":"Required hashtag '#barriercare' is present.","requirement_evidence":[{"doc_id":"B3","start":592,"end":634,"quote":"Required hashtags: #VedaPure, #BarrierCare"}],"post_evidence":[{"doc_id":"P5","start":47,"end":59,"quote":"#BarrierCare"}]},{"brief_id":"B3","post_id":"P5","requirement_ids":["B3-R03"],"verdict":"PASS","reason_code":"PASS_SATISFIED","explanation":"Standard disclosure ('#ad') satisfies vague brief disclosure requirement conservatively, though brief wording remains marked ambiguous.","requirement_evidence":[{"doc_id":"B3","start":635,"end":706,"quote":"Disclosure: Creator must disclose the partnership clearly to followers."}],"post_evidence":[{"doc_id":"P5","start":0,"end":3,"quote":"#ad"}]},{"brief_id":"B3","post_id":"P5","requirement_ids":["B3-R05"],"verdict":"PASS","reason_code":"PASS_SATISFIED","explanation":"Posted at 2026-11-24T12:00:00+05:30 on/before deadline 2026-11-28T23:59:00+05:30.","requirement_evidence":[{"doc_id":"B3","start":739,"end":770,"quote":"Deadline: 2026-11-28 23:59 IST\n"}],"post_evidence":[{"post_id":"P5","field":"posted_at","value":"2026-11-24T12:00:00+05:30"}]},{"brief_id":"B3","post_id":"P6","requirement_ids":["B3-R01"],"verdict":"PASS","reason_code":"PASS_SATISFIED","explanation":"Required hashtag '#vedapure' is present.","requirement_evidence":[{"doc_id":"B3","start":592,"end":634,"quote":"Required hashtags: #VedaPure, #BarrierCare"}],"post_evidence":[{"doc_id":"P6","start":30,"end":39,"quote":"#VedaPure"}]},{"brief_id":"B3","post_id":"P6","requirement_ids":["B3-R02"],"verdict":"PASS","reason_code":"PASS_SATISFIED","explanation":"Required hashtag '#barriercare' is present.","requirement_evidence":[{"doc_id":"B3","start":592,"end":634,"quote":"Required hashtags: #VedaPure, #BarrierCare"}],"post_evidence":[{"doc_id":"P6","start":44,"end":56,"quote":"#BarrierCare"}]},{"brief_id":"B3","post_id":"P6","requirement_ids":["B3-R03"],"verdict":"UNKNOWN","reason_code":"POSSIBLE_MEDIA_DISCLOSURE","explanation":"No visible disclosure in caption, brief disclosure wording is ambiguous, and has_media_disclosure_label is null (disclosure may exist in media/audio).","requirement_evidence":[{"doc_id":"B3","start":635,"end":706,"quote":"Disclosure: Creator must disclose the partnership clearly to followers."}],"post_evidence":[{"post_id":"P6","field":"has_media_disclosure_label","value":null}]},{"brief_id":"B3","post_id":"P6","requirement_ids":["B3-R05"],"verdict":"PASS","reason_code":"PASS_SATISFIED","explanation":"Posted at 2026-11-25T16:00:00+05:30 on/before deadline 2026-11-28T23:59:00+05:30.","requirement_evidence":[{"doc_id":"B3","start":739,"end":770,"quote":"Deadline: 2026-11-28 23:59 IST\n"}],"post_evidence":[{"post_id":"P6","field":"posted_at","value":"2026-11-25T16:00:00+05:30"}]},{"brief_id":"B3","post_id":null,"requirement_ids":["B3-R04"],"verdict":"PASS","reason_code":"PASS_SATISFIED","explanation":"Delivered 2 instagram reel(s), meeting contracted 2.","requirement_evidence":[{"doc_id":"B3","start":707,"end":738,"quote":"Deliverables: 2 Instagram Reels"}],"post_evidence":[{"post_id":"BRIEF_SUMMARY","field":"delivered_instagram_reel","value":{"count":2,"post_ids":["P5","P6"]}}]},{"brief_id":"B4","post_id":"P7","requirement_ids":["B4-R01"],"verdict":"PASS","reason_code":"PASS_SATISFIED","explanation":"Required hashtag '#terraroast' is present.","requirement_evidence":[{"doc_id":"B4","start":555,"end":602,"quote":"Required hashtags: #TerraRoast, #ColdBrewRitual"}],"post_evidence":[{"doc_id":"P7","start":40,"end":51,"quote":"#TerraRoast"}]},{"brief_id":"B4","post_id":"P7","requirement_ids":["B4-R02"],"verdict":"PASS","reason_code":"PASS_SATISFIED","explanation":"Required hashtag '#coldbrewritual' is present.","requirement_evidence":[{"doc_id":"B4","start":555,"end":602,"quote":"Required hashtags: #TerraRoast, #ColdBrewRitual"}],"post_evidence":[{"doc_id":"P7","start":52,"end":67,"quote":"#ColdBrewRitual"}]},{"brief_id":"B4","post_id":"P7","requirement_ids":["B4-R03"],"verdict":"PASS","reason_code":"PASS_SATISFIED","explanation":"Required disclosure ('#ad') found in caption.","requirement_evidence":[{"doc_id":"B4","start":603,"end":676,"quote":"Disclosure: Must include #ad or Paid Partnership anywhere in the caption."}],"post_evidence":[{"doc_id":"P7","start":0,"end":3,"quote":"#ad"}]},{"brief_id":"B4","post_id":"P7","requirement_ids":["B4-R05"],"verdict":"VIOLATION","reason_code":"LATE_POST","explanation":"Posted at 2026-11-19T09:15:00+05:30, strictly after deadline 2026-11-18T18:00:00+05:30.","requirement_evidence":[{"doc_id":"B4","start":709,"end":740,"quote":"Deadline: 2026-11-18 18:00 IST\n"}],"post_evidence":[{"post_id":"P7","field":"posted_at","value":"2026-11-19T09:15:00+05:30"}]},{"brief_id":"B4","post_id":"P8","requirement_ids":["B4-R01"],"verdict":"PASS","reason_code":"PASS_SATISFIED","explanation":"Required hashtag '#terraroast' is present.","requirement_evidence":[{"doc_id":"B4","start":555,"end":602,"quote":"Required hashtags: #TerraRoast, #ColdBrewRitual"}],"post_evidence":[{"doc_id":"P8","start":40,"end":51,"quote":"#TerraRoast"}]},{"brief_id":"B4","post_id":"P8","requirement_ids":["B4-R02"],"verdict":"PASS","reason_code":"PASS_SATISFIED","explanation":"Required hashtag '#coldbrewritual' is present.","requirement_evidence":[{"doc_id":"B4","start":555,"end":602,"quote":"Required hashtags: #TerraRoast, #ColdBrewRitual"}],"post_evidence":[{"doc_id":"P8","start":52,"end":67,"quote":"#ColdBrewRitual"}]},{"brief_id":"B4","post_id":"P8","requirement_ids":["B4-R03"],"verdict":"PASS","reason_code":"PASS_SATISFIED","explanation":"Required disclosure ('Paid Partnership') found in caption.","requirement_evidence":[{"doc_id":"B4","start":603,"end":676,"quote":"Disclosure: Must include #ad or Paid Partnership anywhere in the caption."}],"post_evidence":[{"doc_id":"P8","start":0,"end":16,"quote":"Paid Partnership"}]},{"brief_id":"B4","post_id":"P8","requirement_ids":["B4-R05"],"verdict":"UNKNOWN","reason_code":"NO_TIMESTAMP","explanation":"Post has posted_at=null; missing timestamp cannot be marked VIOLATION.","requirement_evidence":[{"doc_id":"B4","start":709,"end":740,"quote":"Deadline: 2026-11-18 18:00 IST\n"}],"post_evidence":[{"post_id":"P8","field":"posted_at","value":null}]},{"brief_id":"B4","post_id":null,"requirement_ids":["B4-R04"],"verdict":"PASS","reason_code":"PASS_SATISFIED","explanation":"Delivered 2 instagram reel(s), meeting contracted 2.","requirement_evidence":[{"doc_id":"B4","start":677,"end":708,"quote":"Deliverables: 2 Instagram Reels"}],"post_evidence":[{"post_id":"BRIEF_SUMMARY","field":"delivered_instagram_reel","value":{"count":2,"post_ids":["P7","P8"]}}]},{"brief_id":"B5","post_id":"P9","requirement_ids":["B5-R01"],"verdict":"PASS","reason_code":"PASS_SATISFIED","explanation":"Required hashtag '#aerohydrate' is present.","requirement_evidence":[{"doc_id":"B5","start":568,"end":614,"quote":"Required hashtags: #AeroHydrate, #HydrateSmart"}],"post_evidence":[{"doc_id":"P9","start":31,"end":43,"quote":"#AeroHydrate"}]},{"brief_id":"B5","post_id":"P9","requirement_ids":["B5-R02"],"verdict":"PASS","reason_code":"PASS_SATISFIED","explanation":"Required hashtag '#hydratesmart' is present.","requirement_evidence":[{"doc_id":"B5","start":568,"end":614,"quote":"Required hashtags: #AeroHydrate, #HydrateSmart"}],"post_evidence":[{"doc_id":"P9","start":44,"end":57,"quote":"#HydrateSmart"}]},{"brief_id":"B5","post_id":"P9","requirement_ids":["B5-R03"],"verdict":"PASS","reason_code":"PASS_SATISFIED","explanation":"Required disclosure ('#ad') found in caption.","requirement_evidence":[{"doc_id":"B5","start":615,"end":668,"quote":"Disclosure: Must include #ad anywhere in the caption."}],"post_evidence":[{"doc_id":"P9","start":0,"end":3,"quote":"#ad"}]},{"brief_id":"B5","post_id":"P9","requirement_ids":["B5-R05"],"verdict":"PASS","reason_code":"PASS_SATISFIED","explanation":"Posted at 2026-11-22T17:00:00+05:30 on/before deadline 2026-11-25T23:59:00+05:30.","requirement_evidence":[{"doc_id":"B5","start":726,"end":757,"quote":"Deadline: 2026-11-25 23:59 IST\n"}],"post_evidence":[{"post_id":"P9","field":"posted_at","value":"2026-11-22T17:00:00+05:30"}]},{"brief_id":"B5","post_id":"P10","requirement_ids":["B5-R01"],"verdict":"UNKNOWN","reason_code":"TRUNCATED_CAPTION","explanation":"Required hashtag '#aerohydrate' was not found in the visible snippet, but caption_truncated=true prevents concluding a violation.","requirement_evidence":[{"doc_id":"B5","start":568,"end":614,"quote":"Required hashtags: #AeroHydrate, #HydrateSmart"}],"post_evidence":[{"post_id":"P10","field":"caption_truncated","value":true}]},{"brief_id":"B5","post_id":"P10","requirement_ids":["B5-R02"],"verdict":"UNKNOWN","reason_code":"TRUNCATED_CAPTION","explanation":"Required hashtag '#hydratesmart' was not found in the visible snippet, but caption_truncated=true prevents concluding a violation.","requirement_evidence":[{"doc_id":"B5","start":568,"end":614,"quote":"Required hashtags: #AeroHydrate, #HydrateSmart"}],"post_evidence":[{"post_id":"P10","field":"caption_truncated","value":true}]},{"brief_id":"B5","post_id":"P10","requirement_ids":["B5-R03"],"verdict":"UNKNOWN","reason_code":"TRUNCATED_CAPTION","explanation":"Required disclosure not seen in visible snippet, but caption_truncated=true.","requirement_evidence":[{"doc_id":"B5","start":615,"end":668,"quote":"Disclosure: Must include #ad anywhere in the caption."}],"post_evidence":[{"post_id":"P10","field":"caption_truncated","value":true}]},{"brief_id":"B5","post_id":"P10","requirement_ids":["B5-R05"],"verdict":"PASS","reason_code":"PASS_SATISFIED","explanation":"Posted at 2026-11-23T08:00:00+05:30 on/before deadline 2026-11-25T23:59:00+05:30.","requirement_evidence":[{"doc_id":"B5","start":726,"end":757,"quote":"Deadline: 2026-11-25 23:59 IST\n"}],"post_evidence":[{"post_id":"P10","field":"posted_at","value":"2026-11-23T08:00:00+05:30"}]},{"brief_id":"B5","post_id":null,"requirement_ids":["B5-R04"],"verdict":"VIOLATION","reason_code":"COUNT_SHORTFALL","explanation":"Delivered 1 of 2 required instagram reel(s) and campaign period has ended.","requirement_evidence":[{"doc_id":"B5","start":669,"end":725,"quote":"Deliverables: 2 Instagram Reels (Campaign Status: ENDED)"}],"post_evidence":[{"post_id":"BRIEF_SUMMARY","field":"delivered_instagram_reel","value":{"count":1,"post_ids":["P9"]}}]}],"summary":{"PASS":35,"VIOLATION":4,"UNKNOWN":6,"CONFLICT":1,"TOTAL":46}}</script>
+<script>
+(function () {
+  var rawEl = document.getElementById("briefcheck-data");
+  var reportData = rawEl ? JSON.parse(rawEl.textContent) : { findings: [] };
+
+  function badgeClass(v) {
+    if (v === "PASS") return "badge-pass";
+    if (v === "VIOLATION") return "badge-violation";
+    if (v === "UNKNOWN") return "badge-unknown";
+    return "badge-conflict";
+  }
+  function badgeLabel(v) {
+    if (v === "PASS") return "✓ PASS";
+    if (v === "VIOLATION") return "✕ VIOLATION";
+    if (v === "UNKNOWN") return "? UNKNOWN";
+    return "⚡ CONFLICT";
+  }
+
+  window.briefcheckApp = function () {
+    return {
+      activeVerdict: "ALL",
+      selectedFinding: null,
+      badgeClass: badgeClass,
+      badgeLabel: badgeLabel,
+      toggleFilter: function (v) {
+        this.setFilter(this.activeVerdict === v ? "ALL" : v);
+      },
+      setFilter: function (v) {
+        this.activeVerdict = v;
+        document.querySelectorAll("[data-matrix-row]").forEach(function (tr) {
+          var set = (tr.getAttribute("data-row-verdicts") || "").split(",");
+          tr.classList.toggle("row-hidden", v !== "ALL" && set.indexOf(v) === -1);
+        });
+      },
+      openFinding: function (idx) {
+        this.selectedFinding = reportData.findings[idx] || null;
+      },
+      closeDrawer: function () {
+        this.selectedFinding = null;
+      }
+    };
+  };
+
+  // Progressive fallback when Alpine.js CDN is blocked offline
+  window.addEventListener("DOMContentLoaded", function () {
+    setTimeout(function () {
+      if (window.Alpine) return;
+      var active = "ALL";
+      var drawer = document.getElementById("evidence-drawer");
+      var body = document.getElementById("drawer-body");
+      var closeBtn = document.getElementById("drawer-close-btn");
+
+      function escapeHtml(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      document.querySelectorAll("[data-tile-verdict]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var v = btn.getAttribute("data-tile-verdict");
+          active = active === v ? "ALL" : v;
+          document.querySelectorAll("[data-tile-verdict]").forEach(function (b) {
+            b.setAttribute("aria-pressed", b.getAttribute("data-tile-verdict") === active ? "true" : "false");
+          });
+          document.querySelectorAll("[data-matrix-row]").forEach(function (tr) {
+            var set = (tr.getAttribute("data-row-verdicts") || "").split(",");
+            tr.classList.toggle("row-hidden", active !== "ALL" && set.indexOf(active) === -1);
+          });
+        });
+      });
+
+      document.querySelectorAll("[data-finding-idx]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var idx = parseInt(btn.getAttribute("data-finding-idx"), 10);
+          var f = reportData.findings[idx];
+          if (!f || !drawer || !body) return;
+          var reqEv = (f.requirement_evidence || []).map(function (ev) {
+            return "<p><code>" + escapeHtml(ev.doc_id) + " [" + ev.start + ":" + ev.end + "]</code> — "" + escapeHtml(ev.quote) + ""</p>";
+          }).join("") || "<p>No verified brief span.</p>";
+          var postEv = (f.post_evidence || []).map(function (pev) {
+            if (pev.quote !== undefined) {
+              return "<p><code>" + escapeHtml(pev.doc_id) + " [" + pev.start + ":" + pev.end + "]</code> — "" + escapeHtml(pev.quote) + ""</p>";
+            }
+            return "<p><code>" + escapeHtml(pev.post_id + "." + pev.field) + "</code> = " + escapeHtml(JSON.stringify(pev.value)) + "</p>";
+          }).join("") || "<p>No post field attached.</p>";
+          body.innerHTML = "<p><span class='badge " + badgeClass(f.verdict) + "'>" + badgeLabel(f.verdict) +
+            "</span> <code>" + escapeHtml(f.reason_code) + "</code></p>" +
+            "<p>" + escapeHtml(f.explanation) + "</p>" +
+            "<h4>Brief Evidence</h4>" + reqEv +
+            "<h4>Post Field / Evidence</h4>" + postEv;
+          drawer.classList.remove("drawer-hidden");
+        });
+      });
+
+      if (closeBtn && drawer) {
+        closeBtn.addEventListener("click", function () { drawer.classList.add("drawer-hidden"); });
+        drawer.addEventListener("click", function (e) {
+          if (e.target === drawer) drawer.classList.add("drawer-hidden");
+        });
+      }
+      window.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && drawer) drawer.classList.add("drawer-hidden");
+      });
+    }, 300);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1796 @@
+{
+  "run_id": "run-8504cf81",
+  "generated_at": "2026-12-13T17:23:03.343781+05:30",
+  "extractor_mode": "rules",
+  "degraded": false,
+  "errors": [],
+  "requirements": [
+    {
+      "id": "B1-R01",
+      "brief_id": "B1",
+      "type": "HASHTAG",
+      "value": "lumenglow",
+      "mandatory": true,
+      "forbidden": false,
+      "evidence": [
+        {
+          "doc_id": "B1",
+          "start": 730,
+          "end": 775,
+          "quote": "Required hashtags: #LumenGlow, #LumenSkincare"
+        }
+      ],
+      "confidence": 1.0,
+      "ambiguous": false,
+      "notes": null
+    },
+    {
+      "id": "B1-R02",
+      "brief_id": "B1",
+      "type": "HASHTAG",
+      "value": "lumenskincare",
+      "mandatory": true,
+      "forbidden": false,
+      "evidence": [
+        {
+          "doc_id": "B1",
+          "start": 730,
+          "end": 775,
+          "quote": "Required hashtags: #LumenGlow, #LumenSkincare"
+        }
+      ],
+      "confidence": 1.0,
+      "ambiguous": false,
+      "notes": null
+    },
+    {
+      "id": "B1-R03",
+      "brief_id": "B1",
+      "type": "DISCLOSURE",
+      "value": {
+        "accepted_tags": [
+          "#ad",
+          "#sponsored"
+        ],
+        "placement": "caption_start",
+        "wording_rule": "Must include #ad or #sponsored at the start of the caption (within the first 125 characters) in accordance with ASCI and FTC influencer transparency standards."
+      },
+      "mandatory": true,
+      "forbidden": false,
+      "evidence": [
+        {
+          "doc_id": "B1",
+          "start": 776,
+          "end": 947,
+          "quote": "Disclosure: Must include #ad or #sponsored at the start of the caption (within the first 125 characters) in accordance with ASCI and FTC influencer transparency standards."
+        }
+      ],
+      "confidence": 1.0,
+      "ambiguous": false,
+      "notes": null
+    },
+    {
+      "id": "B1-R04",
+      "brief_id": "B1",
+      "type": "DELIVERABLE",
+      "value": {
+        "format": "reel",
+        "count": 2,
+        "platform": "instagram",
+        "period_ended": false
+      },
+      "mandatory": true,
+      "forbidden": false,
+      "evidence": [
+        {
+          "doc_id": "B1",
+          "start": 948,
+          "end": 979,
+          "quote": "Deliverables: 2 Instagram Reels"
+        }
+      ],
+      "confidence": 1.0,
+      "ambiguous": false,
+      "notes": null
+    },
+    {
+      "id": "B1-R05",
+      "brief_id": "B1",
+      "type": "DEADLINE",
+      "value": "2026-11-20T23:59:00+05:30",
+      "mandatory": true,
+      "forbidden": false,
+      "evidence": [
+        {
+          "doc_id": "B1",
+          "start": 980,
+          "end": 1011,
+          "quote": "Deadline: 2026-11-20 23:59 IST\n"
+        }
+      ],
+      "confidence": 1.0,
+      "ambiguous": false,
+      "notes": null
+    },
+    {
+      "id": "B2-R01",
+      "brief_id": "B2",
+      "type": "HASHTAG",
+      "value": "aurabotanics",
+      "mandatory": true,
+      "forbidden": false,
+      "evidence": [
+        {
+          "doc_id": "B2",
+          "start": 608,
+          "end": 651,
+          "quote": "Required hashtags: #AuraBotanics, #CalmMist"
+        }
+      ],
+      "confidence": 1.0,
+      "ambiguous": false,
+      "notes": null
+    },
+    {
+      "id": "B2-R02",
+      "brief_id": "B2",
+      "type": "HASHTAG",
+      "value": "calmmist",
+      "mandatory": true,
+      "forbidden": false,
+      "evidence": [
+        {
+          "doc_id": "B2",
+          "start": 608,
+          "end": 651,
+          "quote": "Required hashtags: #AuraBotanics, #CalmMist"
+        }
+      ],
+      "confidence": 1.0,
+      "ambiguous": false,
+      "notes": null
+    },
+    {
+      "id": "B2-R03",
+      "brief_id": "B2",
+      "type": "DISCLOSURE",
+      "value": {
+        "accepted_tags": [
+          "#ad",
+          "paid partnership"
+        ],
+        "placement": "anywhere",
+        "wording_rule": "Must include #ad or Paid Partnership anywhere in the caption so followers recognize the commercial relationship."
+      },
+      "mandatory": true,
+      "forbidden": false,
+      "evidence": [
+        {
+          "doc_id": "B2",
+          "start": 652,
+          "end": 776,
+          "quote": "Disclosure: Must include #ad or Paid Partnership anywhere in the caption so followers recognize the commercial relationship."
+        }
+      ],
+      "confidence": 1.0,
+      "ambiguous": false,
+      "notes": null
+    },
+    {
+      "id": "B2-R04",
+      "brief_id": "B2",
+      "type": "DELIVERABLE",
+      "value": {
+        "format": "static",
+        "count": 2,
+        "platform": "instagram",
+        "period_ended": false
+      },
+      "mandatory": true,
+      "forbidden": false,
+      "evidence": [
+        {
+          "doc_id": "B2",
+          "start": 777,
+          "end": 815,
+          "quote": "Deliverables: 2 Instagram Static Posts"
+        }
+      ],
+      "confidence": 1.0,
+      "ambiguous": false,
+      "notes": null
+    },
+    {
+      "id": "B2-R05",
+      "brief_id": "B2",
+      "type": "DEADLINE",
+      "value": "2026-11-15T23:59:00+05:30",
+      "mandatory": true,
+      "forbidden": false,
+      "evidence": [
+        {
+          "doc_id": "B2",
+          "start": 816,
+          "end": 847,
+          "quote": "Deadline: 2026-11-15 23:59 IST\n"
+        }
+      ],
+      "confidence": 1.0,
+      "ambiguous": false,
+      "notes": null
+    },
+    {
+      "id": "B2-R06",
+      "brief_id": "B2",
+      "type": "DEADLINE",
+      "value": "2026-11-22T23:59:00+05:30",
+      "mandatory": true,
+      "forbidden": false,
+      "evidence": [
+        {
+          "doc_id": "B2",
+          "start": 1333,
+          "end": 1365,
+          "quote": "Deadline: 2026-11-22 23:59 IST\n\n"
+        }
+      ],
+      "confidence": 1.0,
+      "ambiguous": false,
+      "notes": "Extracted from Amendment section."
+    },
+    {
+      "id": "B3-R01",
+      "brief_id": "B3",
+      "type": "HASHTAG",
+      "value": "vedapure",
+      "mandatory": true,
+      "forbidden": false,
+      "evidence": [
+        {
+          "doc_id": "B3",
+          "start": 592,
+          "end": 634,
+          "quote": "Required hashtags: #VedaPure, #BarrierCare"
+        }
+      ],
+      "confidence": 1.0,
+      "ambiguous": false,
+      "notes": null
+    },
+    {
+      "id": "B3-R02",
+      "brief_id": "B3",
+      "type": "HASHTAG",
+      "value": "barriercare",
+      "mandatory": true,
+      "forbidden": false,
+      "evidence": [
+        {
+          "doc_id": "B3",
+          "start": 592,
+          "end": 634,
+          "quote": "Required hashtags: #VedaPure, #BarrierCare"
+        }
+      ],
+      "confidence": 1.0,
+      "ambiguous": false,
+      "notes": null
+    },
+    {
+      "id": "B3-R03",
+      "brief_id": "B3",
+      "type": "DISCLOSURE",
+      "value": {
+        "accepted_tags": [
+          "#ad",
+          "#sponsored",
+          "paid partnership"
+        ],
+        "placement": "unspecified",
+        "wording_rule": "Creator must disclose the partnership clearly to followers."
+      },
+      "mandatory": true,
+      "forbidden": false,
+      "evidence": [
+        {
+          "doc_id": "B3",
+          "start": 635,
+          "end": 706,
+          "quote": "Disclosure: Creator must disclose the partnership clearly to followers."
+        }
+      ],
+      "confidence": 0.85,
+      "ambiguous": true,
+      "notes": "Disclosure wording is vague; no explicit required tags specified."
+    },
+    {
+      "id": "B3-R04",
+      "brief_id": "B3",
+      "type": "DELIVERABLE",
+      "value": {
+        "format": "reel",
+        "count": 2,
+        "platform": "instagram",
+        "period_ended": false
+      },
+      "mandatory": true,
+      "forbidden": false,
+      "evidence": [
+        {
+          "doc_id": "B3",
+          "start": 707,
+          "end": 738,
+          "quote": "Deliverables: 2 Instagram Reels"
+        }
+      ],
+      "confidence": 1.0,
+      "ambiguous": false,
+      "notes": null
+    },
+    {
+      "id": "B3-R05",
+      "brief_id": "B3",
+      "type": "DEADLINE",
+      "value": "2026-11-28T23:59:00+05:30",
+      "mandatory": true,
+      "forbidden": false,
+      "evidence": [
+        {
+          "doc_id": "B3",
+          "start": 739,
+          "end": 770,
+          "quote": "Deadline: 2026-11-28 23:59 IST\n"
+        }
+      ],
+      "confidence": 1.0,
+      "ambiguous": false,
+      "notes": null
+    },
+    {
+      "id": "B4-R01",
+      "brief_id": "B4",
+      "type": "HASHTAG",
+      "value": "terraroast",
+      "mandatory": true,
+      "forbidden": false,
+      "evidence": [
+        {
+          "doc_id": "B4",
+          "start": 555,
+          "end": 602,
+          "quote": "Required hashtags: #TerraRoast, #ColdBrewRitual"
+        }
+      ],
+      "confidence": 1.0,
+      "ambiguous": false,
+      "notes": null
+    },
+    {
+      "id": "B4-R02",
+      "brief_id": "B4",
+      "type": "HASHTAG",
+      "value": "coldbrewritual",
+      "mandatory": true,
+      "forbidden": false,
+      "evidence": [
+        {
+          "doc_id": "B4",
+          "start": 555,
+          "end": 602,
+          "quote": "Required hashtags: #TerraRoast, #ColdBrewRitual"
+        }
+      ],
+      "confidence": 1.0,
+      "ambiguous": false,
+      "notes": null
+    },
+    {
+      "id": "B4-R03",
+      "brief_id": "B4",
+      "type": "DISCLOSURE",
+      "value": {
+        "accepted_tags": [
+          "#ad",
+          "paid partnership"
+        ],
+        "placement": "anywhere",
+        "wording_rule": "Must include #ad or Paid Partnership anywhere in the caption."
+      },
+      "mandatory": true,
+      "forbidden": false,
+      "evidence": [
+        {
+          "doc_id": "B4",
+          "start": 603,
+          "end": 676,
+          "quote": "Disclosure: Must include #ad or Paid Partnership anywhere in the caption."
+        }
+      ],
+      "confidence": 1.0,
+      "ambiguous": false,
+      "notes": null
+    },
+    {
+      "id": "B4-R04",
+      "brief_id": "B4",
+      "type": "DELIVERABLE",
+      "value": {
+        "format": "reel",
+        "count": 2,
+        "platform": "instagram",
+        "period_ended": false
+      },
+      "mandatory": true,
+      "forbidden": false,
+      "evidence": [
+        {
+          "doc_id": "B4",
+          "start": 677,
+          "end": 708,
+          "quote": "Deliverables: 2 Instagram Reels"
+        }
+      ],
+      "confidence": 1.0,
+      "ambiguous": false,
+      "notes": null
+    },
+    {
+      "id": "B4-R05",
+      "brief_id": "B4",
+      "type": "DEADLINE",
+      "value": "2026-11-18T18:00:00+05:30",
+      "mandatory": true,
+      "forbidden": false,
+      "evidence": [
+        {
+          "doc_id": "B4",
+          "start": 709,
+          "end": 740,
+          "quote": "Deadline: 2026-11-18 18:00 IST\n"
+        }
+      ],
+      "confidence": 1.0,
+      "ambiguous": false,
+      "notes": null
+    },
+    {
+      "id": "B5-R01",
+      "brief_id": "B5",
+      "type": "HASHTAG",
+      "value": "aerohydrate",
+      "mandatory": true,
+      "forbidden": false,
+      "evidence": [
+        {
+          "doc_id": "B5",
+          "start": 568,
+          "end": 614,
+          "quote": "Required hashtags: #AeroHydrate, #HydrateSmart"
+        }
+      ],
+      "confidence": 1.0,
+      "ambiguous": false,
+      "notes": null
+    },
+    {
+      "id": "B5-R02",
+      "brief_id": "B5",
+      "type": "HASHTAG",
+      "value": "hydratesmart",
+      "mandatory": true,
+      "forbidden": false,
+      "evidence": [
+        {
+          "doc_id": "B5",
+          "start": 568,
+          "end": 614,
+          "quote": "Required hashtags: #AeroHydrate, #HydrateSmart"
+        }
+      ],
+      "confidence": 1.0,
+      "ambiguous": false,
+      "notes": null
+    },
+    {
+      "id": "B5-R03",
+      "brief_id": "B5",
+      "type": "DISCLOSURE",
+      "value": {
+        "accepted_tags": [
+          "#ad"
+        ],
+        "placement": "anywhere",
+        "wording_rule": "Must include #ad anywhere in the caption."
+      },
+      "mandatory": true,
+      "forbidden": false,
+      "evidence": [
+        {
+          "doc_id": "B5",
+          "start": 615,
+          "end": 668,
+          "quote": "Disclosure: Must include #ad anywhere in the caption."
+        }
+      ],
+      "confidence": 1.0,
+      "ambiguous": false,
+      "notes": null
+    },
+    {
+      "id": "B5-R04",
+      "brief_id": "B5",
+      "type": "DELIVERABLE",
+      "value": {
+        "format": "reel",
+        "count": 2,
+        "platform": "instagram",
+        "period_ended": true
+      },
+      "mandatory": true,
+      "forbidden": false,
+      "evidence": [
+        {
+          "doc_id": "B5",
+          "start": 669,
+          "end": 725,
+          "quote": "Deliverables: 2 Instagram Reels (Campaign Status: ENDED)"
+        }
+      ],
+      "confidence": 1.0,
+      "ambiguous": false,
+      "notes": null
+    },
+    {
+      "id": "B5-R05",
+      "brief_id": "B5",
+      "type": "DEADLINE",
+      "value": "2026-11-25T23:59:00+05:30",
+      "mandatory": true,
+      "forbidden": false,
+      "evidence": [
+        {
+          "doc_id": "B5",
+          "start": 726,
+          "end": 757,
+          "quote": "Deadline: 2026-11-25 23:59 IST\n"
+        }
+      ],
+      "confidence": 1.0,
+      "ambiguous": false,
+      "notes": null
+    }
+  ],
+  "findings": [
+    {
+      "brief_id": "B1",
+      "post_id": "P1",
+      "requirement_ids": [
+        "B1-R01"
+      ],
+      "verdict": "PASS",
+      "reason_code": "PASS_SATISFIED",
+      "explanation": "Required hashtag '#lumenglow' is present.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B1",
+          "start": 730,
+          "end": 775,
+          "quote": "Required hashtags: #LumenGlow, #LumenSkincare"
+        }
+      ],
+      "post_evidence": [
+        {
+          "doc_id": "P1",
+          "start": 31,
+          "end": 41,
+          "quote": "#LumenGlow"
+        }
+      ]
+    },
+    {
+      "brief_id": "B1",
+      "post_id": "P1",
+      "requirement_ids": [
+        "B1-R02"
+      ],
+      "verdict": "PASS",
+      "reason_code": "PASS_SATISFIED",
+      "explanation": "Required hashtag '#lumenskincare' is present.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B1",
+          "start": 730,
+          "end": 775,
+          "quote": "Required hashtags: #LumenGlow, #LumenSkincare"
+        }
+      ],
+      "post_evidence": [
+        {
+          "doc_id": "P1",
+          "start": 46,
+          "end": 60,
+          "quote": "#LumenSkincare"
+        }
+      ]
+    },
+    {
+      "brief_id": "B1",
+      "post_id": "P1",
+      "requirement_ids": [
+        "B1-R03"
+      ],
+      "verdict": "PASS",
+      "reason_code": "PASS_SATISFIED",
+      "explanation": "Required disclosure ('#ad') appears at caption start.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B1",
+          "start": 776,
+          "end": 947,
+          "quote": "Disclosure: Must include #ad or #sponsored at the start of the caption (within the first 125 characters) in accordance with ASCI and FTC influencer transparency standards."
+        }
+      ],
+      "post_evidence": [
+        {
+          "doc_id": "P1",
+          "start": 0,
+          "end": 3,
+          "quote": "#ad"
+        }
+      ]
+    },
+    {
+      "brief_id": "B1",
+      "post_id": "P1",
+      "requirement_ids": [
+        "B1-R05"
+      ],
+      "verdict": "PASS",
+      "reason_code": "PASS_SATISFIED",
+      "explanation": "Posted at 2026-11-18T18:30:00+05:30 on/before deadline 2026-11-20T23:59:00+05:30.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B1",
+          "start": 980,
+          "end": 1011,
+          "quote": "Deadline: 2026-11-20 23:59 IST\n"
+        }
+      ],
+      "post_evidence": [
+        {
+          "post_id": "P1",
+          "field": "posted_at",
+          "value": "2026-11-18T18:30:00+05:30"
+        }
+      ]
+    },
+    {
+      "brief_id": "B1",
+      "post_id": "P2",
+      "requirement_ids": [
+        "B1-R01"
+      ],
+      "verdict": "PASS",
+      "reason_code": "PASS_SATISFIED",
+      "explanation": "Required hashtag '#lumenglow' is present.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B1",
+          "start": 730,
+          "end": 775,
+          "quote": "Required hashtags: #LumenGlow, #LumenSkincare"
+        }
+      ],
+      "post_evidence": [
+        {
+          "doc_id": "P2",
+          "start": 47,
+          "end": 57,
+          "quote": "#LumenGlow"
+        }
+      ]
+    },
+    {
+      "brief_id": "B1",
+      "post_id": "P2",
+      "requirement_ids": [
+        "B1-R02"
+      ],
+      "verdict": "PASS",
+      "reason_code": "PASS_SATISFIED",
+      "explanation": "Required hashtag '#lumenskincare' is present.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B1",
+          "start": 730,
+          "end": 775,
+          "quote": "Required hashtags: #LumenGlow, #LumenSkincare"
+        }
+      ],
+      "post_evidence": [
+        {
+          "doc_id": "P2",
+          "start": 58,
+          "end": 72,
+          "quote": "#LumenSkincare"
+        }
+      ]
+    },
+    {
+      "brief_id": "B1",
+      "post_id": "P2",
+      "requirement_ids": [
+        "B1-R03"
+      ],
+      "verdict": "VIOLATION",
+      "reason_code": "MISSING_DISCLOSURE",
+      "explanation": "Full caption lacks required disclosure (['#ad', '#sponsored']) with has_media_disclosure_label=False.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B1",
+          "start": 776,
+          "end": 947,
+          "quote": "Disclosure: Must include #ad or #sponsored at the start of the caption (within the first 125 characters) in accordance with ASCI and FTC influencer transparency standards."
+        }
+      ],
+      "post_evidence": [
+        {
+          "post_id": "P2",
+          "field": "caption",
+          "value": "Evening skincare reset with my favorite serum! #LumenGlow #LumenSkincare"
+        },
+        {
+          "post_id": "P2",
+          "field": "has_media_disclosure_label",
+          "value": false
+        }
+      ]
+    },
+    {
+      "brief_id": "B1",
+      "post_id": "P2",
+      "requirement_ids": [
+        "B1-R05"
+      ],
+      "verdict": "PASS",
+      "reason_code": "PASS_SATISFIED",
+      "explanation": "Posted at 2026-11-19T20:15:00+05:30 on/before deadline 2026-11-20T23:59:00+05:30.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B1",
+          "start": 980,
+          "end": 1011,
+          "quote": "Deadline: 2026-11-20 23:59 IST\n"
+        }
+      ],
+      "post_evidence": [
+        {
+          "post_id": "P2",
+          "field": "posted_at",
+          "value": "2026-11-19T20:15:00+05:30"
+        }
+      ]
+    },
+    {
+      "brief_id": "B1",
+      "post_id": null,
+      "requirement_ids": [
+        "B1-R04"
+      ],
+      "verdict": "PASS",
+      "reason_code": "PASS_SATISFIED",
+      "explanation": "Delivered 2 instagram reel(s), meeting contracted 2.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B1",
+          "start": 948,
+          "end": 979,
+          "quote": "Deliverables: 2 Instagram Reels"
+        }
+      ],
+      "post_evidence": [
+        {
+          "post_id": "BRIEF_SUMMARY",
+          "field": "delivered_instagram_reel",
+          "value": {
+            "count": 2,
+            "post_ids": [
+              "P1",
+              "P2"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "brief_id": "B2",
+      "post_id": null,
+      "requirement_ids": [
+        "B2-R05",
+        "B2-R06"
+      ],
+      "verdict": "CONFLICT",
+      "reason_code": "CONFLICTING_DEADLINES",
+      "explanation": "Brief specifies conflicting deadlines across clauses/amendments: 2026-11-15T23:59:00+05:30, 2026-11-22T23:59:00+05:30",
+      "requirement_evidence": [
+        {
+          "doc_id": "B2",
+          "start": 816,
+          "end": 847,
+          "quote": "Deadline: 2026-11-15 23:59 IST\n"
+        },
+        {
+          "doc_id": "B2",
+          "start": 1333,
+          "end": 1365,
+          "quote": "Deadline: 2026-11-22 23:59 IST\n\n"
+        }
+      ],
+      "post_evidence": []
+    },
+    {
+      "brief_id": "B2",
+      "post_id": "P3",
+      "requirement_ids": [
+        "B2-R01"
+      ],
+      "verdict": "PASS",
+      "reason_code": "PASS_SATISFIED",
+      "explanation": "Required hashtag '#aurabotanics' is present.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B2",
+          "start": 608,
+          "end": 651,
+          "quote": "Required hashtags: #AuraBotanics, #CalmMist"
+        }
+      ],
+      "post_evidence": [
+        {
+          "doc_id": "P3",
+          "start": 31,
+          "end": 44,
+          "quote": "#AuraBotanics"
+        }
+      ]
+    },
+    {
+      "brief_id": "B2",
+      "post_id": "P3",
+      "requirement_ids": [
+        "B2-R02"
+      ],
+      "verdict": "PASS",
+      "reason_code": "PASS_SATISFIED",
+      "explanation": "Required hashtag '#calmmist' is present.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B2",
+          "start": 608,
+          "end": 651,
+          "quote": "Required hashtags: #AuraBotanics, #CalmMist"
+        }
+      ],
+      "post_evidence": [
+        {
+          "doc_id": "P3",
+          "start": 45,
+          "end": 54,
+          "quote": "#CalmMist"
+        }
+      ]
+    },
+    {
+      "brief_id": "B2",
+      "post_id": "P3",
+      "requirement_ids": [
+        "B2-R03"
+      ],
+      "verdict": "PASS",
+      "reason_code": "PASS_SATISFIED",
+      "explanation": "Required disclosure ('#ad') found in caption.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B2",
+          "start": 652,
+          "end": 776,
+          "quote": "Disclosure: Must include #ad or Paid Partnership anywhere in the caption so followers recognize the commercial relationship."
+        }
+      ],
+      "post_evidence": [
+        {
+          "doc_id": "P3",
+          "start": 0,
+          "end": 3,
+          "quote": "#ad"
+        }
+      ]
+    },
+    {
+      "brief_id": "B2",
+      "post_id": "P3",
+      "requirement_ids": [
+        "B2-R05",
+        "B2-R06"
+      ],
+      "verdict": "UNKNOWN",
+      "reason_code": "BLOCKED_BY_CONFLICT",
+      "explanation": "Cannot adjudicate deadline compliance because brief contains conflicting deadlines and post does not violate every reading.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B2",
+          "start": 816,
+          "end": 847,
+          "quote": "Deadline: 2026-11-15 23:59 IST\n"
+        },
+        {
+          "doc_id": "B2",
+          "start": 1333,
+          "end": 1365,
+          "quote": "Deadline: 2026-11-22 23:59 IST\n\n"
+        }
+      ],
+      "post_evidence": [
+        {
+          "post_id": "P3",
+          "field": "posted_at",
+          "value": "2026-11-18T14:00:00+05:30"
+        }
+      ]
+    },
+    {
+      "brief_id": "B2",
+      "post_id": "P4",
+      "requirement_ids": [
+        "B2-R01"
+      ],
+      "verdict": "PASS",
+      "reason_code": "PASS_SATISFIED",
+      "explanation": "Required hashtag '#aurabotanics' is present.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B2",
+          "start": 608,
+          "end": 651,
+          "quote": "Required hashtags: #AuraBotanics, #CalmMist"
+        }
+      ],
+      "post_evidence": [
+        {
+          "doc_id": "P4",
+          "start": 36,
+          "end": 49,
+          "quote": "#AuraBotanics"
+        }
+      ]
+    },
+    {
+      "brief_id": "B2",
+      "post_id": "P4",
+      "requirement_ids": [
+        "B2-R02"
+      ],
+      "verdict": "PASS",
+      "reason_code": "PASS_SATISFIED",
+      "explanation": "Required hashtag '#calmmist' is present.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B2",
+          "start": 608,
+          "end": 651,
+          "quote": "Required hashtags: #AuraBotanics, #CalmMist"
+        }
+      ],
+      "post_evidence": [
+        {
+          "doc_id": "P4",
+          "start": 50,
+          "end": 59,
+          "quote": "#CalmMist"
+        }
+      ]
+    },
+    {
+      "brief_id": "B2",
+      "post_id": "P4",
+      "requirement_ids": [
+        "B2-R03"
+      ],
+      "verdict": "PASS",
+      "reason_code": "PASS_SATISFIED",
+      "explanation": "Required disclosure ('#ad') found in caption.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B2",
+          "start": 652,
+          "end": 776,
+          "quote": "Disclosure: Must include #ad or Paid Partnership anywhere in the caption so followers recognize the commercial relationship."
+        }
+      ],
+      "post_evidence": [
+        {
+          "doc_id": "P4",
+          "start": 0,
+          "end": 3,
+          "quote": "#ad"
+        }
+      ]
+    },
+    {
+      "brief_id": "B2",
+      "post_id": "P4",
+      "requirement_ids": [
+        "B2-R05",
+        "B2-R06"
+      ],
+      "verdict": "VIOLATION",
+      "reason_code": "LATE_POST",
+      "explanation": "Post timestamp 2026-11-25T10:00:00+05:30 is after EVERY conflicting deadline (2026-11-15T23:59:00+05:30, 2026-11-22T23:59:00+05:30); violation holds under every reading of the conflict.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B2",
+          "start": 816,
+          "end": 847,
+          "quote": "Deadline: 2026-11-15 23:59 IST\n"
+        },
+        {
+          "doc_id": "B2",
+          "start": 1333,
+          "end": 1365,
+          "quote": "Deadline: 2026-11-22 23:59 IST\n\n"
+        }
+      ],
+      "post_evidence": [
+        {
+          "post_id": "P4",
+          "field": "posted_at",
+          "value": "2026-11-25T10:00:00+05:30"
+        }
+      ]
+    },
+    {
+      "brief_id": "B2",
+      "post_id": null,
+      "requirement_ids": [
+        "B2-R04"
+      ],
+      "verdict": "PASS",
+      "reason_code": "PASS_SATISFIED",
+      "explanation": "Delivered 2 instagram static(s), meeting contracted 2.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B2",
+          "start": 777,
+          "end": 815,
+          "quote": "Deliverables: 2 Instagram Static Posts"
+        }
+      ],
+      "post_evidence": [
+        {
+          "post_id": "BRIEF_SUMMARY",
+          "field": "delivered_instagram_static",
+          "value": {
+            "count": 2,
+            "post_ids": [
+              "P3",
+              "P4"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "brief_id": "B3",
+      "post_id": "P5",
+      "requirement_ids": [
+        "B3-R01"
+      ],
+      "verdict": "PASS",
+      "reason_code": "PASS_SATISFIED",
+      "explanation": "Required hashtag '#vedapure' is present.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B3",
+          "start": 592,
+          "end": 634,
+          "quote": "Required hashtags: #VedaPure, #BarrierCare"
+        }
+      ],
+      "post_evidence": [
+        {
+          "doc_id": "P5",
+          "start": 37,
+          "end": 46,
+          "quote": "#VedaPure"
+        }
+      ]
+    },
+    {
+      "brief_id": "B3",
+      "post_id": "P5",
+      "requirement_ids": [
+        "B3-R02"
+      ],
+      "verdict": "PASS",
+      "reason_code": "PASS_SATISFIED",
+      "explanation": "Required hashtag '#barriercare' is present.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B3",
+          "start": 592,
+          "end": 634,
+          "quote": "Required hashtags: #VedaPure, #BarrierCare"
+        }
+      ],
+      "post_evidence": [
+        {
+          "doc_id": "P5",
+          "start": 47,
+          "end": 59,
+          "quote": "#BarrierCare"
+        }
+      ]
+    },
+    {
+      "brief_id": "B3",
+      "post_id": "P5",
+      "requirement_ids": [
+        "B3-R03"
+      ],
+      "verdict": "PASS",
+      "reason_code": "PASS_SATISFIED",
+      "explanation": "Standard disclosure ('#ad') satisfies vague brief disclosure requirement conservatively, though brief wording remains marked ambiguous.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B3",
+          "start": 635,
+          "end": 706,
+          "quote": "Disclosure: Creator must disclose the partnership clearly to followers."
+        }
+      ],
+      "post_evidence": [
+        {
+          "doc_id": "P5",
+          "start": 0,
+          "end": 3,
+          "quote": "#ad"
+        }
+      ]
+    },
+    {
+      "brief_id": "B3",
+      "post_id": "P5",
+      "requirement_ids": [
+        "B3-R05"
+      ],
+      "verdict": "PASS",
+      "reason_code": "PASS_SATISFIED",
+      "explanation": "Posted at 2026-11-24T12:00:00+05:30 on/before deadline 2026-11-28T23:59:00+05:30.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B3",
+          "start": 739,
+          "end": 770,
+          "quote": "Deadline: 2026-11-28 23:59 IST\n"
+        }
+      ],
+      "post_evidence": [
+        {
+          "post_id": "P5",
+          "field": "posted_at",
+          "value": "2026-11-24T12:00:00+05:30"
+        }
+      ]
+    },
+    {
+      "brief_id": "B3",
+      "post_id": "P6",
+      "requirement_ids": [
+        "B3-R01"
+      ],
+      "verdict": "PASS",
+      "reason_code": "PASS_SATISFIED",
+      "explanation": "Required hashtag '#vedapure' is present.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B3",
+          "start": 592,
+          "end": 634,
+          "quote": "Required hashtags: #VedaPure, #BarrierCare"
+        }
+      ],
+      "post_evidence": [
+        {
+          "doc_id": "P6",
+          "start": 30,
+          "end": 39,
+          "quote": "#VedaPure"
+        }
+      ]
+    },
+    {
+      "brief_id": "B3",
+      "post_id": "P6",
+      "requirement_ids": [
+        "B3-R02"
+      ],
+      "verdict": "PASS",
+      "reason_code": "PASS_SATISFIED",
+      "explanation": "Required hashtag '#barriercare' is present.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B3",
+          "start": 592,
+          "end": 634,
+          "quote": "Required hashtags: #VedaPure, #BarrierCare"
+        }
+      ],
+      "post_evidence": [
+        {
+          "doc_id": "P6",
+          "start": 44,
+          "end": 56,
+          "quote": "#BarrierCare"
+        }
+      ]
+    },
+    {
+      "brief_id": "B3",
+      "post_id": "P6",
+      "requirement_ids": [
+        "B3-R03"
+      ],
+      "verdict": "UNKNOWN",
+      "reason_code": "POSSIBLE_MEDIA_DISCLOSURE",
+      "explanation": "No visible disclosure in caption, brief disclosure wording is ambiguous, and has_media_disclosure_label is null (disclosure may exist in media/audio).",
+      "requirement_evidence": [
+        {
+          "doc_id": "B3",
+          "start": 635,
+          "end": 706,
+          "quote": "Disclosure: Creator must disclose the partnership clearly to followers."
+        }
+      ],
+      "post_evidence": [
+        {
+          "post_id": "P6",
+          "field": "has_media_disclosure_label",
+          "value": null
+        }
+      ]
+    },
+    {
+      "brief_id": "B3",
+      "post_id": "P6",
+      "requirement_ids": [
+        "B3-R05"
+      ],
+      "verdict": "PASS",
+      "reason_code": "PASS_SATISFIED",
+      "explanation": "Posted at 2026-11-25T16:00:00+05:30 on/before deadline 2026-11-28T23:59:00+05:30.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B3",
+          "start": 739,
+          "end": 770,
+          "quote": "Deadline: 2026-11-28 23:59 IST\n"
+        }
+      ],
+      "post_evidence": [
+        {
+          "post_id": "P6",
+          "field": "posted_at",
+          "value": "2026-11-25T16:00:00+05:30"
+        }
+      ]
+    },
+    {
+      "brief_id": "B3",
+      "post_id": null,
+      "requirement_ids": [
+        "B3-R04"
+      ],
+      "verdict": "PASS",
+      "reason_code": "PASS_SATISFIED",
+      "explanation": "Delivered 2 instagram reel(s), meeting contracted 2.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B3",
+          "start": 707,
+          "end": 738,
+          "quote": "Deliverables: 2 Instagram Reels"
+        }
+      ],
+      "post_evidence": [
+        {
+          "post_id": "BRIEF_SUMMARY",
+          "field": "delivered_instagram_reel",
+          "value": {
+            "count": 2,
+            "post_ids": [
+              "P5",
+              "P6"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "brief_id": "B4",
+      "post_id": "P7",
+      "requirement_ids": [
+        "B4-R01"
+      ],
+      "verdict": "PASS",
+      "reason_code": "PASS_SATISFIED",
+      "explanation": "Required hashtag '#terraroast' is present.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B4",
+          "start": 555,
+          "end": 602,
+          "quote": "Required hashtags: #TerraRoast, #ColdBrewRitual"
+        }
+      ],
+      "post_evidence": [
+        {
+          "doc_id": "P7",
+          "start": 40,
+          "end": 51,
+          "quote": "#TerraRoast"
+        }
+      ]
+    },
+    {
+      "brief_id": "B4",
+      "post_id": "P7",
+      "requirement_ids": [
+        "B4-R02"
+      ],
+      "verdict": "PASS",
+      "reason_code": "PASS_SATISFIED",
+      "explanation": "Required hashtag '#coldbrewritual' is present.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B4",
+          "start": 555,
+          "end": 602,
+          "quote": "Required hashtags: #TerraRoast, #ColdBrewRitual"
+        }
+      ],
+      "post_evidence": [
+        {
+          "doc_id": "P7",
+          "start": 52,
+          "end": 67,
+          "quote": "#ColdBrewRitual"
+        }
+      ]
+    },
+    {
+      "brief_id": "B4",
+      "post_id": "P7",
+      "requirement_ids": [
+        "B4-R03"
+      ],
+      "verdict": "PASS",
+      "reason_code": "PASS_SATISFIED",
+      "explanation": "Required disclosure ('#ad') found in caption.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B4",
+          "start": 603,
+          "end": 676,
+          "quote": "Disclosure: Must include #ad or Paid Partnership anywhere in the caption."
+        }
+      ],
+      "post_evidence": [
+        {
+          "doc_id": "P7",
+          "start": 0,
+          "end": 3,
+          "quote": "#ad"
+        }
+      ]
+    },
+    {
+      "brief_id": "B4",
+      "post_id": "P7",
+      "requirement_ids": [
+        "B4-R05"
+      ],
+      "verdict": "VIOLATION",
+      "reason_code": "LATE_POST",
+      "explanation": "Posted at 2026-11-19T09:15:00+05:30, strictly after deadline 2026-11-18T18:00:00+05:30.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B4",
+          "start": 709,
+          "end": 740,
+          "quote": "Deadline: 2026-11-18 18:00 IST\n"
+        }
+      ],
+      "post_evidence": [
+        {
+          "post_id": "P7",
+          "field": "posted_at",
+          "value": "2026-11-19T09:15:00+05:30"
+        }
+      ]
+    },
+    {
+      "brief_id": "B4",
+      "post_id": "P8",
+      "requirement_ids": [
+        "B4-R01"
+      ],
+      "verdict": "PASS",
+      "reason_code": "PASS_SATISFIED",
+      "explanation": "Required hashtag '#terraroast' is present.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B4",
+          "start": 555,
+          "end": 602,
+          "quote": "Required hashtags: #TerraRoast, #ColdBrewRitual"
+        }
+      ],
+      "post_evidence": [
+        {
+          "doc_id": "P8",
+          "start": 40,
+          "end": 51,
+          "quote": "#TerraRoast"
+        }
+      ]
+    },
+    {
+      "brief_id": "B4",
+      "post_id": "P8",
+      "requirement_ids": [
+        "B4-R02"
+      ],
+      "verdict": "PASS",
+      "reason_code": "PASS_SATISFIED",
+      "explanation": "Required hashtag '#coldbrewritual' is present.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B4",
+          "start": 555,
+          "end": 602,
+          "quote": "Required hashtags: #TerraRoast, #ColdBrewRitual"
+        }
+      ],
+      "post_evidence": [
+        {
+          "doc_id": "P8",
+          "start": 52,
+          "end": 67,
+          "quote": "#ColdBrewRitual"
+        }
+      ]
+    },
+    {
+      "brief_id": "B4",
+      "post_id": "P8",
+      "requirement_ids": [
+        "B4-R03"
+      ],
+      "verdict": "PASS",
+      "reason_code": "PASS_SATISFIED",
+      "explanation": "Required disclosure ('Paid Partnership') found in caption.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B4",
+          "start": 603,
+          "end": 676,
+          "quote": "Disclosure: Must include #ad or Paid Partnership anywhere in the caption."
+        }
+      ],
+      "post_evidence": [
+        {
+          "doc_id": "P8",
+          "start": 0,
+          "end": 16,
+          "quote": "Paid Partnership"
+        }
+      ]
+    },
+    {
+      "brief_id": "B4",
+      "post_id": "P8",
+      "requirement_ids": [
+        "B4-R05"
+      ],
+      "verdict": "UNKNOWN",
+      "reason_code": "NO_TIMESTAMP",
+      "explanation": "Post has posted_at=null; missing timestamp cannot be marked VIOLATION.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B4",
+          "start": 709,
+          "end": 740,
+          "quote": "Deadline: 2026-11-18 18:00 IST\n"
+        }
+      ],
+      "post_evidence": [
+        {
+          "post_id": "P8",
+          "field": "posted_at",
+          "value": null
+        }
+      ]
+    },
+    {
+      "brief_id": "B4",
+      "post_id": null,
+      "requirement_ids": [
+        "B4-R04"
+      ],
+      "verdict": "PASS",
+      "reason_code": "PASS_SATISFIED",
+      "explanation": "Delivered 2 instagram reel(s), meeting contracted 2.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B4",
+          "start": 677,
+          "end": 708,
+          "quote": "Deliverables: 2 Instagram Reels"
+        }
+      ],
+      "post_evidence": [
+        {
+          "post_id": "BRIEF_SUMMARY",
+          "field": "delivered_instagram_reel",
+          "value": {
+            "count": 2,
+            "post_ids": [
+              "P7",
+              "P8"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "brief_id": "B5",
+      "post_id": "P9",
+      "requirement_ids": [
+        "B5-R01"
+      ],
+      "verdict": "PASS",
+      "reason_code": "PASS_SATISFIED",
+      "explanation": "Required hashtag '#aerohydrate' is present.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B5",
+          "start": 568,
+          "end": 614,
+          "quote": "Required hashtags: #AeroHydrate, #HydrateSmart"
+        }
+      ],
+      "post_evidence": [
+        {
+          "doc_id": "P9",
+          "start": 31,
+          "end": 43,
+          "quote": "#AeroHydrate"
+        }
+      ]
+    },
+    {
+      "brief_id": "B5",
+      "post_id": "P9",
+      "requirement_ids": [
+        "B5-R02"
+      ],
+      "verdict": "PASS",
+      "reason_code": "PASS_SATISFIED",
+      "explanation": "Required hashtag '#hydratesmart' is present.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B5",
+          "start": 568,
+          "end": 614,
+          "quote": "Required hashtags: #AeroHydrate, #HydrateSmart"
+        }
+      ],
+      "post_evidence": [
+        {
+          "doc_id": "P9",
+          "start": 44,
+          "end": 57,
+          "quote": "#HydrateSmart"
+        }
+      ]
+    },
+    {
+      "brief_id": "B5",
+      "post_id": "P9",
+      "requirement_ids": [
+        "B5-R03"
+      ],
+      "verdict": "PASS",
+      "reason_code": "PASS_SATISFIED",
+      "explanation": "Required disclosure ('#ad') found in caption.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B5",
+          "start": 615,
+          "end": 668,
+          "quote": "Disclosure: Must include #ad anywhere in the caption."
+        }
+      ],
+      "post_evidence": [
+        {
+          "doc_id": "P9",
+          "start": 0,
+          "end": 3,
+          "quote": "#ad"
+        }
+      ]
+    },
+    {
+      "brief_id": "B5",
+      "post_id": "P9",
+      "requirement_ids": [
+        "B5-R05"
+      ],
+      "verdict": "PASS",
+      "reason_code": "PASS_SATISFIED",
+      "explanation": "Posted at 2026-11-22T17:00:00+05:30 on/before deadline 2026-11-25T23:59:00+05:30.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B5",
+          "start": 726,
+          "end": 757,
+          "quote": "Deadline: 2026-11-25 23:59 IST\n"
+        }
+      ],
+      "post_evidence": [
+        {
+          "post_id": "P9",
+          "field": "posted_at",
+          "value": "2026-11-22T17:00:00+05:30"
+        }
+      ]
+    },
+    {
+      "brief_id": "B5",
+      "post_id": "P10",
+      "requirement_ids": [
+        "B5-R01"
+      ],
+      "verdict": "UNKNOWN",
+      "reason_code": "TRUNCATED_CAPTION",
+      "explanation": "Required hashtag '#aerohydrate' was not found in the visible snippet, but caption_truncated=true prevents concluding a violation.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B5",
+          "start": 568,
+          "end": 614,
+          "quote": "Required hashtags: #AeroHydrate, #HydrateSmart"
+        }
+      ],
+      "post_evidence": [
+        {
+          "post_id": "P10",
+          "field": "caption_truncated",
+          "value": true
+        }
+      ]
+    },
+    {
+      "brief_id": "B5",
+      "post_id": "P10",
+      "requirement_ids": [
+        "B5-R02"
+      ],
+      "verdict": "UNKNOWN",
+      "reason_code": "TRUNCATED_CAPTION",
+      "explanation": "Required hashtag '#hydratesmart' was not found in the visible snippet, but caption_truncated=true prevents concluding a violation.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B5",
+          "start": 568,
+          "end": 614,
+          "quote": "Required hashtags: #AeroHydrate, #HydrateSmart"
+        }
+      ],
+      "post_evidence": [
+        {
+          "post_id": "P10",
+          "field": "caption_truncated",
+          "value": true
+        }
+      ]
+    },
+    {
+      "brief_id": "B5",
+      "post_id": "P10",
+      "requirement_ids": [
+        "B5-R03"
+      ],
+      "verdict": "UNKNOWN",
+      "reason_code": "TRUNCATED_CAPTION",
+      "explanation": "Required disclosure not seen in visible snippet, but caption_truncated=true.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B5",
+          "start": 615,
+          "end": 668,
+          "quote": "Disclosure: Must include #ad anywhere in the caption."
+        }
+      ],
+      "post_evidence": [
+        {
+          "post_id": "P10",
+          "field": "caption_truncated",
+          "value": true
+        }
+      ]
+    },
+    {
+      "brief_id": "B5",
+      "post_id": "P10",
+      "requirement_ids": [
+        "B5-R05"
+      ],
+      "verdict": "PASS",
+      "reason_code": "PASS_SATISFIED",
+      "explanation": "Posted at 2026-11-23T08:00:00+05:30 on/before deadline 2026-11-25T23:59:00+05:30.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B5",
+          "start": 726,
+          "end": 757,
+          "quote": "Deadline: 2026-11-25 23:59 IST\n"
+        }
+      ],
+      "post_evidence": [
+        {
+          "post_id": "P10",
+          "field": "posted_at",
+          "value": "2026-11-23T08:00:00+05:30"
+        }
+      ]
+    },
+    {
+      "brief_id": "B5",
+      "post_id": null,
+      "requirement_ids": [
+        "B5-R04"
+      ],
+      "verdict": "VIOLATION",
+      "reason_code": "COUNT_SHORTFALL",
+      "explanation": "Delivered 1 of 2 required instagram reel(s) and campaign period has ended.",
+      "requirement_evidence": [
+        {
+          "doc_id": "B5",
+          "start": 669,
+          "end": 725,
+          "quote": "Deliverables: 2 Instagram Reels (Campaign Status: ENDED)"
+        }
+      ],
+      "post_evidence": [
+        {
+          "post_id": "BRIEF_SUMMARY",
+          "field": "delivered_instagram_reel",
+          "value": {
+            "count": 1,
+            "post_ids": [
+              "P9"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "PASS": 35,
+    "VIOLATION": 4,
+    "UNKNOWN": 6,
+    "CONFLICT": 1,
+    "TOTAL": 46
+  }
+}
