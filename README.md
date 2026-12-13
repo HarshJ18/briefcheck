@@ -1,4 +1,4 @@
-# briefcheck
+# BriefCheck
 
 A lightweight, deterministic-first Python 3.11+ tool that extracts influencer campaign obligations from contract briefs, normalizes social post records, and produces an evidence-grounded compliance audit (`report.json` + self-contained `dashboard.html`).
 
