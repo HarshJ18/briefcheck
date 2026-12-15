@@ -10,7 +10,7 @@ from briefcheck.cli import run_pipeline
 from briefcheck.llm_client import LLMHTTPError, MockLLMClient
 from briefcheck.models import Evidence, RunReport
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 REPORT_PATH = ROOT / "out" / "report.json"
 
 st.set_page_config(page_title="briefcheck Explorer", layout="wide")

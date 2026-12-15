@@ -22,5 +22,5 @@ python -m briefcheck run --briefs data/briefs --posts data/posts/posts.json --ou
 5. **B4 (`P7` vs. `P8`) & B5 (`P9` vs. `P10`)**: Show `P8` (`posted_at=null` → `UNKNOWN / NO_TIMESTAMP`), `P10` (`caption_truncated=true` → `UNKNOWN / TRUNCATED_CAPTION`), and `B5` brief-level `VIOLATION (COUNT_SHORTFALL)` (1 of 2 reels delivered after `Campaign Status: ENDED`).
 
 ## 4. Highlight Resilience / Fallback (30s)
-* Show `tests/test_malformed_llm_output.py` (repair retry + hallucinated quote dropped lowering confidence `< 0.6`) and `tests/test_api_failure.py` (exponential backoff on 429/500/timeout + fallback to rules with `degraded=True` and zero false `VIOLATION`s), or trigger the mock failure toggle in `streamlit run app.py`.
+* Show `tests/test_malformed_llm_output.py` (repair retry + hallucinated quote dropped lowering confidence `< 0.6`) and `tests/test_api_failure.py` (exponential backoff on 429/500/timeout + fallback to rules with `degraded=True` and zero false `VIOLATION`s), or trigger the mock failure toggle in `streamlit run explorer/app.py`.
 

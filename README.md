@@ -51,7 +51,7 @@ python -m venv .venv
 # 2. Install editable package with dev tools (pytest, pytest-cov, ruff)
 pip install -e ".[dev]"
 
-# Optional: include Streamlit interactive explorer dependencies (app.py)
+# Optional: include Streamlit interactive explorer dependencies (explorer/app.py)
 pip install -e ".[dev,ui]"
 ```
 
@@ -72,7 +72,7 @@ BRIEFCHECK_LLM_BASE_URL=http://localhost:11434/v1 BRIEFCHECK_LLM_MODEL=llama3.1 
 `Makefile` shortcuts are also provided (`make install`, `make test`, `make run`, `make dashboard`, `make lint`), along with an optional interactive Streamlit explorer:
 
 ```bash
-streamlit run app.py
+streamlit run explorer/app.py
 ```
 
 ---
@@ -113,7 +113,7 @@ flowchart LR
 | `src/briefcheck/compare.py` | Detects intra-brief `CONFLICT`s first, evaluates posts/deliverables, enforces `BLOCKED_BY_CONFLICT` vs. universal-reading `VIOLATION`, and enforces the degraded/confidence gate. |
 | `src/briefcheck/report.py` | Serializes `RunReport` JSON and renders the self-contained Jinja2 HTML dashboard (`out/dashboard.html`). |
 | `src/briefcheck/cli.py` | `argparse` CLI entrypoint (`python -m briefcheck run ...`). |
-| `app.py` | Optional Streamlit explorer for `out/report.json` with mock LLM failure / graceful degradation toggles. |
+| `explorer/app.py` | Optional Streamlit explorer for `out/report.json` with mock LLM failure / graceful degradation toggles. |
 
 ---
 
@@ -166,7 +166,7 @@ A timed walkthrough script is available in [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIP
    - **B4 (`P7` vs. `P8`) & B5 (`P9` vs. `P10`)**: `P8` (`posted_at=null` → `UNKNOWN / NO_TIMESTAMP`), `P10` (`caption_truncated=true` → `UNKNOWN / TRUNCATED_CAPTION`), and `B5` brief-level `VIOLATION (COUNT_SHORTFALL)` (1 of 2 reels delivered after `Campaign Status: ENDED`).
 
 4. **Demonstrate graceful degradation (30s)**
-   Run `streamlit run app.py` and trigger **Malformed LLM JSON** or **API Failure (HTTP 500)** in the sidebar (or review `tests/test_malformed_llm_output.py` and `tests/test_api_failure.py`) to confirm fallback to rules with `degraded=True` and zero false `VIOLATION`s.
+   Run `streamlit run explorer/app.py` and trigger **Malformed LLM JSON** or **API Failure (HTTP 500)** in the sidebar (or review `tests/test_malformed_llm_output.py` and `tests/test_api_failure.py`) to confirm fallback to rules with `degraded=True` and zero false `VIOLATION`s.
 
 ---
 
